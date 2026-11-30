@@ -1,0 +1,13 @@
+{
+  "name": "tdcq-skills",
+  "owner": { "name": "TDCQ-Forks" },
+  "metadata": { "description": "Personal Claude skills maintained by TDCQ-Forks" },
+  "plugins": [
+    {
+      "name": "literature-review-workflow",
+      "source": "./plugins/literature-review-workflow",
+      "description": "SCI综述论文的分阶段写作流程：选题、检索策略、筛选建库、证据矩阵、批判性分析、搭框架、分章写作和引用核查。",
+      "version": "1.0.0"
+    }
+  ]
+}
