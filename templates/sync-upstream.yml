@@ -1,0 +1,77 @@
+# Template: upstream sync for a TDCQ-Forks fork that exists only to make a repo
+# installable as a Claude plugin marketplace.
+#
+# Copy to <fork>/.github/workflows/sync-upstream.yml and fill in the env block:
+#   UPSTREAM         owner/repo of the original author
+#   UPSTREAM_BRANCH  usually main
+#   OVERLAY          paths this fork adds or changes and must keep (space separated),
+#                    normally .claude-plugin
+#   RENAME           "from:to" pairs this fork renamed (space separated), or ""
+#   PRUNE            paths this fork deleted, e.g. to stay under Claude's 5000-file limit, or ""
+# Then push it with a token that has the `workflow` scope, and run it once by hand
+# (gh workflow run sync-upstream.yml -R TDCQ-Forks/<repo>).
+#
+# Why rebuild instead of merge: squash-merging upstream never moves the merge base,
+# so any file upstream edits more than once (README, star-history, ...) conflicts on
+# every run. Rebuilding = take upstream's tree as-is, then re-apply OVERLAY / RENAME /
+# PRUNE, so it cannot conflict. .github/workflows always stays as this fork has it,
+# because GITHUB_TOKEN may not push workflow changes. Upstream's own workflows that
+# came with the fork should be disabled (Actions -> workflow -> Disable).
+name: Sync upstream
+
+on:
+  schedule:
+    - cron: "23 19 */3 * *"   # every 3 days, 03:23 Beijing time
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    env:
+      UPSTREAM: OWNER/REPO
+      UPSTREAM_BRANCH: main
+      OVERLAY: ".claude-plugin"
+      RENAME: ""
+      PRUNE: ""
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Rebuild from upstream
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add upstream "https://github.com/${UPSTREAM}.git" 2>/dev/null || git remote set-url upstream "https://github.com/${UPSTREAM}.git"
+          git fetch -q upstream "${UPSTREAM_BRANCH}"
+          FORK=$(git rev-parse HEAD)
+          UP=$(git rev-parse --short "upstream/${UPSTREAM_BRANCH}")
+          # start from upstream's tree as-is: nothing is merged, so nothing can conflict
+          git checkout -q --detach "upstream/${UPSTREAM_BRANCH}"
+          # re-apply this fork's renames (from:to)
+          for pair in ${RENAME}; do
+            from="${pair%%:*}"; to="${pair#*:}"
+            if [ -e "$from" ]; then
+              git rm -r -q -f --ignore-unmatch -- "$to"; rm -rf -- "$to"
+              mkdir -p "$(dirname "$to")"
+              git mv -- "$from" "$to"
+            fi
+          done
+          # paths this fork deliberately removed stay removed
+          for p in ${PRUNE}; do git rm -r -q -f --ignore-unmatch -- "$p"; rm -rf -- "$p"; done
+          # this fork's own files, and its workflows (GITHUB_TOKEN may not push workflow changes), come from the fork
+          for p in ${OVERLAY} .github/workflows; do
+            git rm -r -q -f --ignore-unmatch -- "$p"; rm -rf -- "$p"
+            if git cat-file -e "${FORK}:${p}" 2>/dev/null; then git checkout -q "$FORK" -- "$p"; fi
+          done
+          TREE=$(git write-tree)
+          if [ "$TREE" = "$(git rev-parse "${FORK}^{tree}")" ]; then
+            echo "Already up to date with ${UPSTREAM}@${UP}"; exit 0
+          fi
+          COMMIT=$(git commit-tree "$TREE" -p "$FORK" -m "Sync with upstream ${UPSTREAM}@${UP}")
+          echo "COMMIT=$COMMIT"
+          git push origin "${COMMIT}:refs/heads/main"
+          echo "Synced to ${UPSTREAM}@${UP}"
