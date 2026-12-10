@@ -17,6 +17,11 @@
       "name": "kepu-video",
       "source": "./plugins/kepu-video",
       "description": "SciReel 科普视频：从主题写口播稿、审稿，再做成带字幕的视频、三版封面和发布简介"
+    },
+    {
+      "name": "project-obsidian-notes",
+      "source": "./plugins/project-obsidian-notes",
+      "description": "项目 Obsidian 笔记：开工先读总览，过程中用双链笔记记录做了什么、为什么、结果和概念之间的联系"
     }
   ]
 }
