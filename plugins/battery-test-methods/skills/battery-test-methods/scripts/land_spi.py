@@ -316,8 +316,8 @@ def gen_json(spec: dict) -> dict:
         elif mode in (2, 3):
             st["MainParam1"] = float(s["current_mA"]) / 1000.0
             st["MainParam1Desc"], st["MainParam2Desc"] = "主参数", "限制参数"
-            print(f"提示：第 {i} 步恒流工步的电流单位（JSON 里按 A 写）还没经导入验证，导入后务必核对。",
-                  file=sys.stderr)
+            if float(s["current_mA"]) > 5:        # 用户的蓝电通道量程是 5 mA
+                print(f"提示：第 {i} 步电流 {s['current_mA']} mA，注意不要超过通道量程。", file=sys.stderr)
         cond = []
         if s.get("time") is not None:
             cond.append({"TypeId": 1, "TypeDesc": "单步时间", "CompSymbol": 6, "CompSymbolDesc": "→",

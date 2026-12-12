@@ -10,7 +10,7 @@ description: 读懂和编写电池 / 电化学测试仪器的测试程序：新�
 | 仪器 | 程序文件 | 读 | 写 | 详细格式 |
 |---|---|---|---|---|
 | 新威 BTS（充放电） | 客户端保存的 `*.xml`；`.ndax` 里的 `Step.xml` / `EditStep.xml` | `neware_steps.py show` | `neware_steps.py gen` | [references/neware-bts.md](references/neware-bts.md) |
-| 蓝电 LAND（充放电） | 方案 `.spi`（二进制，已解析）；数据 `.cex` 里嵌一份完整方案 | `land_spi.py show`（.spi / .cex / 导出的 .json）；`land_cex_steps.py`（实际执行了哪些步） | `land_spi.py gen` → JSON → 用户在 LANDProc 里 Json 导入、另存 .spi（倍率方案已验证） | [references/land.md](references/land.md) |
+| 蓝电 LAND（充放电） | 方案 `.spi`（二进制，已解析）；数据 `.cex` 里嵌一份完整方案 | `land_spi.py show`（.spi / .cex / 导出的 .json）；`land_cex_steps.py`（实际执行了哪些步） | `land_spi.py gen` → JSON → 用户在 LANDProc 里 Json 导入、另存 .spi（倍率、恒流都已验证） | [references/land.md](references/land.md) |
 | 辰华 CHI 工作站 | 宏 `.mcr` | `chi_macro.py show` | `chi_macro.py gen` | [references/chi-macro.md](references/chi-macro.md) |
 | 东华 DH 工作站 | 方法 `.xml` | `donghua_method.py show` | `donghua_method.py gen` | [references/donghua.md](references/donghua.md) |
 
@@ -101,7 +101,7 @@ steps:
 ## 验证情况
 
 - 新威：8 个真实 `.ndax`（0.2C / 1C 循环、倍率、GITT）的 `Step.xml`、`EditStep.xml` 解析后重新生成，逐字节一致；手写描述重新生成倍率程序和 GITT 程序，和原文件逐字段一致（只有日期和 Guid 不同）；单位、循环遍数、跳转规则和实测数据逐工步对过。生成的 5 个程序（含 GITT 跳转、恒流恒压充电）在 BTS 8.0 工步编辑器里打开，各项数值和 `show` 一致；**还没在仪器上试跑过。**
-- 蓝电：`land_spi.py` 读 3 个方案的 `.spi` 和 LANDProc 导出的 JSON 逐字段一致（只有 JSON 丢掉的小电流不同）；8 个真实 `.cex` 里嵌的方案和实际执行的每一步类型、倍率一致，循环次数和实测遍数一致。`land_cex_steps.py` 和用蓝电 DLL 验证过的读取器逐工步一致。生成的倍率方案 JSON 在 LANDProc 7.4 里导入成功，流程图逐项正确，另存的 .spi 读回一致；恒流工步（按 A 写电流）的导入还没验证。
+- 蓝电：`land_spi.py` 读 3 个方案的 `.spi` 和 LANDProc 导出的 JSON 逐字段一致（只有 JSON 丢掉的小电流不同）；8 个真实 `.cex` 里嵌的方案和实际执行的每一步类型、倍率一致，循环次数和实测遍数一致。`land_cex_steps.py` 和用蓝电 DLL 验证过的读取器逐工步一致。生成的倍率方案和恒流方案 JSON 在 LANDProc 7.4 里导入成功，流程图逐项正确，另存的 .spi 读回一致。
 - 辰华：多扫速 CV 宏在 CHI 660E 软件里 Test 通过（2026-12-12，未连仪器）。
 - 东华：生成的多扫速 CV、原位 EIS 方法在 DHMultiElec 里导入，参数全部一致（2026-12-12，未连仪器）。
 - 辰华、东华：生成结果和 ECSuite 方法生成器逐字节一致（三种电池类型的原位 EIS、多扫速 CV），ECSuite 的结果已对照用户真实方法文件验收。
