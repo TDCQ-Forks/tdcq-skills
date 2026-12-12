@@ -1,0 +1,38 @@
+# 新威：GITT。静置 12 h → 0.1C 化成 1 圈 → 放电脉冲 0.1C×30 min + 弛豫 2 h，直到 0.01 V
+#       → 充电脉冲 0.1C×30 min + 弛豫 2 h，直到 2.0 V。
+# 跳转条件（jumps）优先于本步的截止电压：脉冲中到 0.01 V 直接跳出放电循环，不再做第 8、9 步。
+creator: user
+barcode: G-gitt-01
+mass_mg: 1.20
+specific_capacity: 372
+record_interval: 30s
+protect: {v_upper: 5.0, v_lower: -0.01}
+steps:
+  - {type: rest, time: 12h}
+  - {type: rest, time: 5s, label: form}
+  - {type: cc_dchg, rate: 0.1, stop_v: 0.01}
+  - {type: rest, time: 5s}
+  - {type: cc_chg, rate: 0.1, stop_v: 2.0}
+  - {type: cycle, from: form, count: 1}               # count 是总遍数，1 = 只做一遍
+  - type: cc_dchg
+    label: dis_pulse
+    rate: 0.1
+    time: 30min
+    stop_v: 0.01
+    jumps:
+      - {if: "V <= 0.01", goto: relax_end}
+  - {type: rest, time: 2h}
+  - {type: cycle, from: dis_pulse, count: 1000}       # 足够大，靠跳转条件结束
+  - {type: rest, time: 2h, label: relax_end}
+  - type: cc_chg
+    label: chg_pulse
+    rate: 0.1
+    time: 30min
+    jumps:
+      - {if: "V >= 2.0", goto: done}
+  - type: rest
+    time: 2h
+    jumps:
+      - {if: "V >= 2.0", goto: done}
+  - {type: cycle, from: chg_pulse, count: 1000}
+  - {type: end, label: done}

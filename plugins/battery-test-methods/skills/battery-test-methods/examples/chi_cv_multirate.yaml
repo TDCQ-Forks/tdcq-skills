@@ -1,0 +1,9 @@
+# 辰华：石墨负极半电池多扫速 CV。先从开路 LSV 扫到 2.0 V，再 2.0 ↔ 0.01 V，0.1 mV/s 3 圈，其余各 2 圈。
+# 同一技术连续的 CV 只改 v / cl 时，宏里只写这两行（和用户实测宏一致）。
+folder: C:\chi\data\CV          # 只能是 ASCII 路径
+steps:
+  - {tech: lsv, start: ocp, ef: 2.0, rate_mV_s: 0.1, save: cv00_ocp}
+  - {tech: cv, ei: 2.0, eh: 2.0, el: 0.01, ef: 0.01, pn: n, rate_mV_s: 0.1, cycles: 3, save: cv01}
+  - {tech: cv, ei: 2.0, eh: 2.0, el: 0.01, ef: 0.01, pn: n, rate_mV_s: 0.2, cycles: 2, save: cv02}
+  - {tech: cv, ei: 2.0, eh: 2.0, el: 0.01, ef: 0.01, pn: n, rate_mV_s: 0.5, cycles: 2, save: cv05}
+  - {tech: cv, ei: 2.0, eh: 2.0, el: 0.01, ef: 0.01, pn: n, rate_mV_s: 1, cycles: 2, save: cv1}

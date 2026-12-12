@@ -1,0 +1,15 @@
+# 东华：原位 EIS（负极半电池）。外层自动包一个“循环试验 ×1”；每个 loop 是一个“循环试验”节点。
+# cp 的电流写正数 + direction；写进文件时放电为负、单位 mA（ParamId 25）。
+steps:
+  - loop: 1                  # 化成 + 开路 EIS
+    steps:
+      - {exp: eis, start: ocp, fh: 100000, fl: 0.1, amp_rms: 0.005, points: 10}
+      - {exp: cp, direction: discharge, current_mA: 0.1, to_v: 0.01, interval: 10, max_time: 720000}
+      - {exp: cp, direction: charge, current_mA: 0.1, to_v: 2.0, interval: 10, max_time: 720000}
+      - {exp: eis, start: ocp}
+  - loop: 1                  # 放电方向逐点
+    steps:
+      - {exp: cp, direction: discharge, current_mA: 0.1, to_v: 0.5}
+      - {exp: eis, start: 0.5}
+      - {exp: cp, direction: discharge, current_mA: 0.1, to_v: 0.01}
+      - {exp: eis, start: 0.01}

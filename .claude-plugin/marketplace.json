@@ -22,6 +22,11 @@
       "name": "project-obsidian-notes",
       "source": "./plugins/project-obsidian-notes",
       "description": "项目 Obsidian 笔记（大文件夹 + 子项目）：先读根目录索引确定子项目，再读该子项目总览，过程中用双链笔记记录做了什么、为什么、结果和联系"
+    },
+    {
+      "name": "battery-test-methods",
+      "source": "./plugins/battery-test-methods",
+      "description": "电池 / 电化学测试程序：读懂和编写新威 BTS 工步文件、辰华 CHI 宏、东华方法文件，从蓝电 .cex 反推工步（恒流充放电、化成循环、倍率、GITT、CV、原位 EIS）"
     }
   ]
 }

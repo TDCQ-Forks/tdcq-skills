@@ -1,0 +1,16 @@
+# 新威：恒流恒压充电（实验性）。cccv_chg 的字段名（Volt、Stop_Curr）没有真实样例验证，
+# 生成后务必在 BTS 客户端里打开逐项核对；最好先让用户在 BTS 里手工建一个 CCCV 工步并导出给 Claude 对照。
+creator: user
+barcode: G-cccv-01
+mass_mg: 1.20
+specific_capacity: 372
+record_interval: 30s
+protect: {v_upper: 3.5, v_lower: -0.5}
+steps:
+  - {type: rest, time: 3min}
+  - {type: rest, time: 5s, label: loop}
+  - {type: cc_dchg, rate: 0.5, stop_v: 0.01}
+  - {type: rest, time: 5s}
+  - {type: cccv_chg, rate: 0.5, cv_v: 2.0, stop_current_mA: 0.02}   # 恒流到 2.0 V 后恒压，电流降到 0.02 mA 停
+  - {type: cycle, from: loop, count: 100}
+  - {type: end}

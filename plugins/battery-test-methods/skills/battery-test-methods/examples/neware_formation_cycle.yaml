@@ -1,0 +1,20 @@
+# 新威：石墨半电池 化成 0.1C × 3 圈 + 0.5C 长循环（放电 = 嵌锂到 0.01 V，充电 = 脱锂到 2.0 V）
+creator: user
+barcode: G-cycle-01            # 条码 / 电池编号（BTS 里的 PN）
+mass_mg: 1.20                  # 活性物质质量 mg（必填：倍率换算电流）
+specific_capacity: 372         # 标称比容量 mAh/g
+record_interval: 30s           # 每 30 s 记一点
+protect: {v_upper: 3.5, v_lower: -0.5}   # 全局电压保护（V），要把所有截止电压包在里面
+steps:
+  - {type: rest, time: 3min}                         # 1 开路静置
+  - {type: rest, time: 2s, label: form}              # 2
+  - {type: cc_dchg, rate: 0.1, stop_v: 0.01}         # 3 嵌锂
+  - {type: rest, time: 2s}                           # 4
+  - {type: cc_chg, rate: 0.1, stop_v: 2.0}           # 5 脱锂
+  - {type: cycle, from: form, count: 3}              # 6 第 2–5 步共 3 遍
+  - {type: rest, time: 2s, label: main}              # 7
+  - {type: cc_dchg, rate: 0.5, stop_v: 0.01}         # 8
+  - {type: rest, time: 2s}                           # 9
+  - {type: cc_chg, rate: 0.5, stop_v: 2.0}           # 10
+  - {type: cycle, from: main, count: 500}            # 11 第 7–10 步共 500 遍
+  - {type: end}                                      # 12

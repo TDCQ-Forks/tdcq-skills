@@ -1,0 +1,6 @@
+# 东华：多扫速 CV（循环伏安法(Multiple CV)）。第一个从开路开始，其余从顶点 1 开始。
+steps:
+  - {exp: cv, start: ocp, vertex1: 2.0, vertex2: 0.01, rate_mV_s: 0.1, cycles: 3, qt: 10, sample_mV: 1}
+  - {exp: cv, vertex1: 2.0, vertex2: 0.01, rate_mV_s: 0.2, cycles: 2, qt: 10}
+  - {exp: cv, vertex1: 2.0, vertex2: 0.01, rate_mV_s: 0.5, cycles: 2, qt: 10}
+  - {exp: cv, vertex1: 2.0, vertex2: 0.01, rate_mV_s: 1, cycles: 2, qt: 10}

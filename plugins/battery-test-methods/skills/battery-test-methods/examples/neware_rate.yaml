@@ -1,0 +1,40 @@
+# 新威：倍率 0.1 / 0.2 / 0.5 / 1 / 2C 各 5 圈，再回 0.1C 5 圈
+creator: user
+barcode: G-rate-01
+mass_mg: 1.20
+specific_capacity: 372
+record_interval: 30s
+protect: {v_upper: 3.5, v_lower: -0.5}
+steps:
+  - {type: rest, time: 3min}
+  - {type: rest, time: 5s, label: r01}
+  - {type: cc_dchg, rate: 0.1, stop_v: 0.01}
+  - {type: rest, time: 5s}
+  - {type: cc_chg, rate: 0.1, stop_v: 2.0}
+  - {type: cycle, from: r01, count: 5}
+  - {type: rest, time: 5s, label: r02}
+  - {type: cc_dchg, rate: 0.2, stop_v: 0.01}
+  - {type: rest, time: 5s}
+  - {type: cc_chg, rate: 0.2, stop_v: 2.0}
+  - {type: cycle, from: r02, count: 5}
+  - {type: rest, time: 5s, label: r05}
+  - {type: cc_dchg, rate: 0.5, stop_v: 0.01}
+  - {type: rest, time: 5s}
+  - {type: cc_chg, rate: 0.5, stop_v: 2.0}
+  - {type: cycle, from: r05, count: 5}
+  - {type: rest, time: 5s, label: r1}
+  - {type: cc_dchg, rate: 1, stop_v: 0.01}
+  - {type: rest, time: 5s}
+  - {type: cc_chg, rate: 1, stop_v: 2.0}
+  - {type: cycle, from: r1, count: 5}
+  - {type: rest, time: 5s, label: r2}
+  - {type: cc_dchg, rate: 2, stop_v: 0.01}
+  - {type: rest, time: 5s}
+  - {type: cc_chg, rate: 2, stop_v: 2.0}
+  - {type: cycle, from: r2, count: 5}
+  - {type: rest, time: 5s, label: back}
+  - {type: cc_dchg, rate: 0.1, stop_v: 0.01}
+  - {type: rest, time: 5s}
+  - {type: cc_chg, rate: 0.1, stop_v: 2.0}
+  - {type: cycle, from: back, count: 5}
+  - {type: end}
