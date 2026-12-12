@@ -62,7 +62,7 @@ steps:
   - {type: end}
 ```
 
-工步类型：`rest`、`cc_chg`、`cc_dchg`、`cycle`、`end`（已验证）；`cccv_chg`、`cv_chg`、`cccv_dchg`、`cv_dchg` 等可以生成但**字段名未经样例验证**，脚本会警告。跳转条件 `jumps: [{if: "V <= 0.01", goto: 步号或 label}]`，目前只支持电压。时间写 `30s`、`3min`、`2h`、`1h30min` 或秒数。
+工步类型：`rest`、`cc_chg`、`cc_dchg`、`cycle`、`end`（已用实测数据验证）；`cccv_chg`、`cv_chg`、`cccv_dchg`、`cv_dchg`、`pause` 的字段写法照新威官方模板（BTS 安装目录 `StepManager\Template\`），还没有实测数据，脚本会提示；其余类型字段名是推测的，脚本会警告。跳转条件 `jumps: [{if: "V <= 0.01", goto: 步号或 label}]`，目前只支持电压。时间写 `30s`、`3min`、`2h`、`1h30min` 或秒数。
 
 ### 常见程序（`examples/` 里都有，可直接 gen）
 
@@ -71,7 +71,7 @@ steps:
 | 化成 0.1C × 3 + 0.5C 长循环 | `neware_formation_cycle.yaml` | | |
 | 倍率 0.1 / 0.2 / 0.5 / 1 / 2C 各 5 圈再回 0.1C | `neware_rate.yaml` | | |
 | GITT（0.1C × 30 min 脉冲 + 2 h 弛豫，到截止电压跳出） | `neware_gitt.yaml` | | |
-| 恒流恒压充电（实验性） | `neware_cccv_experimental.yaml` | | |
+| 恒流恒压充电（照官方模板） | `neware_cccv_experimental.yaml` | | |
 | 多扫速 CV | | `chi_cv_multirate.yaml` | `donghua_cv.yaml` |
 | 原位 EIS（恒流到各电位点后测 EIS） | | `chi_insitu_eis.yaml` | `donghua_insitu_eis.yaml` |
 
@@ -91,7 +91,7 @@ steps:
 
 ## 上机清单（生成的文件第一次用之前）
 
-新威：BTS 客户端 → 工步编辑 → 打开生成的 xml；逐步核对类型、电流 / 倍率、截止电压、时间、循环起点和遍数、跳转目标；在“工步信息”里核对活性物质质量和标称比容量；先在空闲通道用一个截短的程序（静置 10 s → 小电流放电 1 min → 结束）试跑，确认能启动、数据正常再上正式程序。
+新威：工步编辑器是 BTS 安装目录里的 `BuildTest.exe`（例如 `D:\Program Files\NEWARE\BTSClient80\BuildTest.exe`），不连仪器也能打开；也可以从 BTS 客户端的工步编辑按钮进入。打开生成的 xml；逐步核对类型、电流 / 倍率、截止电压、时间、循环起点和遍数、跳转目标；在“工步信息”里核对活性物质质量和标称比容量；先在空闲通道用一个截短的程序（静置 10 s → 小电流放电 1 min → 结束）试跑，确认能启动、数据正常再上正式程序。
 辰华：先在宏的 `folder:` 之后加一行 `macrotest`（只检查不执行），在 CHI 软件的 Macro Command 里运行确认无报错；去掉这一行再正式运行。
 东华：东华软件导入方法 xml → 逐个节点核对参数（尤其恒电流的电流符号和比较符）→ 先在假电池或空闲通道上跑一遍截短版。
 

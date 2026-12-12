@@ -38,8 +38,9 @@ from pathlib import Path
 # 常量
 # ----------------------------------------------------------------------------
 
-# 工步类型。VERIFIED 里的代码在真实工步文件和测试数据里对照过；其余取自 NewareNDA 的
-# 数据状态码表，工步文件里是否同号没有样例验证。
+# 工步类型。VERIFIED：在用户的真实工步文件和实测数据里对照过。TEMPLATE：代码和字段写法见于
+# BTS 8.0 安装目录 StepManager\Template 里的新威官方模板，但没有实测数据。其余取自 NewareNDA 的
+# 数据状态码表，工步文件里的写法没有样例。
 STEP_TYPES = {
     1: ("cc_chg", "恒流充电"),
     2: ("cc_dchg", "恒流放电"),
@@ -57,6 +58,7 @@ STEP_TYPES = {
     20: ("cccv_dchg", "恒流恒压放电"),
 }
 VERIFIED_TYPES = {1, 2, 4, 5, 6}
+TEMPLATE_TYPES = {3, 7, 13, 19, 20}
 TYPE_BY_NAME = {v[0]: k for k, v in STEP_TYPES.items()}
 
 # 跳转条件的比较符。只见过 3（电压 ≥）和 5（电压 ≤），由 GITT 数据确认。
@@ -108,7 +110,12 @@ def parse_xml(data: bytes) -> ET.Element:
     enc = m.group(1).decode().lower() if m else "utf-8"
     if enc in ("gb2312", "gbk"):
         enc = "gb18030"
-    text = data.decode(enc)
+    # 新威官方模板（StepManager\Template）声明 GB2312，实际是 UTF-8：先按 UTF-8 严格解码，
+    # 失败再按声明的编码（真正的 GB2312 中文几乎不可能是合法 UTF-8）。
+    try:
+        text = data.decode("utf-8")
+    except UnicodeDecodeError:
+        text = data.decode(enc)
     text = re.sub(r"^\s*<\?xml[^>]*\?>", "", text)
     return ET.fromstring(text)
 
@@ -233,6 +240,8 @@ def load_program(root: ET.Element) -> dict:
                     else:
                         s["other"].append((e.tag, e.get("Value")))
             for e in lim:
+                if e.tag == "LimitCndData" and len(e) == 0 and not (e.text or "").strip():
+                    continue                    # 官方模板里常见的空节点
                 if e.tag not in ("Main", "Other"):
                     s["unknown"].append(ET.tostring(e, encoding="unicode").strip())
         for e in st:
@@ -275,6 +284,9 @@ def mass_mg(prog) -> float | None:
 
 
 def one_c_mA(prog) -> float | None:
+    mc = prog["head"].get("MultCap", {}).get("Value")
+    if mc:                       # RateType 105：标称容量，单位 mA·s（官方 HPPC 模板：6 Ah ↔ 21600000）
+        return float(mc) / 3600.0
     m = mass_mg(prog)
     cap = prog["head"].get("SpecificCap", {}).get("Value")
     if m is None or cap is None:
@@ -283,7 +295,8 @@ def one_c_mA(prog) -> float | None:
 
 
 def describe_cnd(c: dict) -> str:
-    var = CND_VARS.get(int(c.get("type", -1)), f"变量{c.get('type')}")
+    t = int(c.get("type", -1))
+    var = CND_VARS.get(t) or (f"{USER_VARS[t - 1]}(变量{t})" if 1 <= t <= len(USER_VARS) else f"变量{t}")
     op = CMP_TYPES.get(int(c.get("CmpType", -1)), f"比较{c.get('CmpType')}")
     op = {">=": "≥", "<=": "≤"}.get(op, op)
     val = c.get("Value")
@@ -338,7 +351,9 @@ def describe_step(s: dict, prog: dict):
         stops.append(describe_cnd(c))
     if s["unknown"]:
         notes.append("其他字段：" + " ".join(s["unknown"]))
-    if s["type"] not in VERIFIED_TYPES:
+    if s["type"] in TEMPLATE_TYPES:
+        pass
+    elif s["type"] not in VERIFIED_TYPES:
         notes.append("此类型没有样例验证")
     return name, "；".join(params), "；".join(stops), "；".join(notes)
 
@@ -354,8 +369,12 @@ def render_table(prog: dict, title: str = "") -> str:
         if g(k):
             meta.append(f"{label} {g(k)}")
     m = mass_mg(prog)
-    if m is not None:
+    if g("MultCap"):
+        meta.append(f"标称容量 {fmt_num(float(g('MultCap')) / 3600, 3)} mAh")
+    elif m is not None and g("SpecificCap"):
         meta.append(f"活性物质 {fmt_num(m, 4)} mg")
+    elif m is not None:
+        meta.append(f"SCQ {g('SCQ')}（没有比容量，含义未确认）")
     if g("SpecificCap"):
         meta.append(f"标称比容量 {g('SpecificCap')} mAh/g")
     c1 = one_c_mA(prog)
@@ -611,9 +630,11 @@ def build_xml(spec: dict, style: str = "edit", warn=print) -> ET.Element:
         if tname not in TYPE_BY_NAME:
             raise SystemExit(f"第 {i} 步：不认识的类型 {s['type']!r}（可用：{', '.join(TYPE_BY_NAME)}）")
         code = TYPE_BY_NAME[tname]
-        if code not in VERIFIED_TYPES:
-            warn(f"警告：第 {i} 步 {tname} 没有真实样例验证，字段名是推测的；"
-                 f"导入 BTS 后务必逐项核对，最好先在 BTS 里手工建一个同类工步作样例。")
+        if code in TEMPLATE_TYPES:
+            warn(f"提示：第 {i} 步 {tname} 的写法照新威官方模板，但还没有实测数据验证；导入 BTS 后核对一遍。")
+        elif code not in VERIFIED_TYPES:
+            warn(f"警告：第 {i} 步 {tname} 没有样例，字段名是推测的；导入 BTS 后务必逐项核对，"
+                 f"最好先在 BTS 里手工建一个同类工步作样例。")
         st = _sub(info, f"Step{i}", Step_ID=str(i), Step_Type=str(code))
         if code == 6:
             continue
