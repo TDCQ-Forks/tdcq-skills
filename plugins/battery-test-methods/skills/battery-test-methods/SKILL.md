@@ -1,6 +1,6 @@
 ---
 name: battery-test-methods
-description: 读懂和编写电池 / 电化学测试仪器的测试程序：新威 Neware BTS 工步文件（.xml、.ndax 里的 Step.xml）、蓝电 LAND（.cex 里的工步记录；.spi 方案文件暂不能读写）、辰华 CHI 宏脚本（.mcr）、东华 DH 方法文件（.xml）。用户要看懂某个测试程序 / 工步 / 宏 / 方法文件，或要写恒流充放电、化成 + 循环、倍率、GITT、恒流恒压、多扫速 CV、原位 EIS 等程序时使用。
+description: 读懂和编写电池 / 电化学测试仪器的测试程序：新威 Neware BTS 工步文件（.xml、.ndax 里的 Step.xml）、蓝电 LAND（.spi 方案、.cex 里嵌的方案；写方案生成 LANDProc 可导入的 .json）、辰华 CHI 宏脚本（.mcr）、东华 DH 方法文件（.xml）。用户要看懂某个测试程序 / 工步 / 宏 / 方法文件，或要写恒流充放电、化成 + 循环、倍率、GITT、恒流恒压、多扫速 CV、原位 EIS 等程序时使用。
 ---
 
 # 电池 / 电化学测试程序：读懂和编写
@@ -10,7 +10,7 @@ description: 读懂和编写电池 / 电化学测试仪器的测试程序：新�
 | 仪器 | 程序文件 | 读 | 写 | 详细格式 |
 |---|---|---|---|---|
 | 新威 BTS（充放电） | 客户端保存的 `*.xml`；`.ndax` 里的 `Step.xml` / `EditStep.xml` | `neware_steps.py show` | `neware_steps.py gen` | [references/neware-bts.md](references/neware-bts.md) |
-| 蓝电 LAND（充放电） | 方案 `.spi`（不公开的二进制）；数据 `.cex` 里带工步记录 | `land_cex_steps.py`（从 .cex 反推） | **暂不能**，先要用户的样例 | [references/land.md](references/land.md) |
+| 蓝电 LAND（充放电） | 方案 `.spi`（二进制，已解析）；数据 `.cex` 里嵌一份完整方案 | `land_spi.py show`（.spi / .cex / 导出的 .json）；`land_cex_steps.py`（实际执行了哪些步） | `land_spi.py gen` → JSON → 用户在 LANDProc 里 Json 导入、另存 .spi（导入待验证） | [references/land.md](references/land.md) |
 | 辰华 CHI 工作站 | 宏 `.mcr` | `chi_macro.py show` | `chi_macro.py gen` | [references/chi-macro.md](references/chi-macro.md) |
 | 东华 DH 工作站 | 方法 `.xml` | `donghua_method.py show` | `donghua_method.py gen` | [references/donghua.md](references/donghua.md) |
 
@@ -21,7 +21,10 @@ python $S/neware_steps.py show 样品.ndax                    # 或 show 某个�
 python $S/neware_steps.py show 工步.xml --spec > 描述.json   # 现有程序 → 可编辑的描述，改完再 gen
 python $S/neware_steps.py gen 描述.yaml -o 新程序.xml
 python $S/neware_steps.py diff 甲.xml 乙.xml                # 逐字段比较（两种格式可以互比）
-python $S/land_cex_steps.py 数据.cex [--all]
+python $S/land_spi.py show 方案.spi|数据.cex|导出.json   # 蓝电方案工步表（.cex 里嵌着当时的完整方案）
+python $S/land_spi.py extract 数据.cex -o 方案.spi        # 从 .cex 取回方案
+python $S/land_spi.py gen 描述.yaml -o 方案.json         # 生成 LANDProc 可导入的 JSON
+python $S/land_cex_steps.py 数据.cex [--all]           # 实际执行了哪些工步、多少遍
 python $S/chi_macro.py show 宏.mcr ;  python $S/chi_macro.py gen 描述.yaml -o 宏.mcr
 python $S/donghua_method.py show 方法.xml [--all] ;  python $S/donghua_method.py gen 描述.yaml -o 方法.xml
 ```
@@ -66,14 +69,14 @@ steps:
 
 ### 常见程序（`examples/` 里都有，可直接 gen）
 
-| 程序 | 新威 | 辰华 | 东华 |
-|---|---|---|---|
-| 化成 0.1C × 3 + 0.5C 长循环 | `neware_formation_cycle.yaml` | | |
-| 倍率 0.1 / 0.2 / 0.5 / 1 / 2C 各 5 圈再回 0.1C | `neware_rate.yaml` | | |
-| GITT（0.1C × 30 min 脉冲 + 2 h 弛豫，到截止电压跳出） | `neware_gitt.yaml` | | |
-| 恒流恒压充电 | `neware_cccv_experimental.yaml` | | |
-| 多扫速 CV | | `chi_cv_multirate.yaml` | `donghua_cv.yaml` |
-| 原位 EIS（恒流到各电位点后测 EIS） | | `chi_insitu_eis.yaml` | `donghua_insitu_eis.yaml` |
+| 程序 | 新威 | 蓝电 | 辰华 | 东华 |
+|---|---|---|---|---|
+| 化成 0.1C × 3 + 0.5C 长循环 | `neware_formation_cycle.yaml` | `land_formation_cycle.yaml` | | |
+| 倍率 0.1 / 0.2 / 0.5 / 1 / 2C 各 5 圈再回 0.1C | `neware_rate.yaml` | | | |
+| GITT（0.1C × 30 min 脉冲 + 2 h 弛豫，到截止电压跳出） | `neware_gitt.yaml` | | | |
+| 恒流恒压充电 | `neware_cccv_experimental.yaml` | | | |
+| 多扫速 CV | | | `chi_cv_multirate.yaml` | `donghua_cv.yaml` |
+| 原位 EIS（恒流到各电位点后测 EIS） | | | `chi_insitu_eis.yaml` | `donghua_insitu_eis.yaml` |
 
 用户自己的 ECSuite 程序里也有“方法生成器”界面，能为辰华、东华生成原位 EIS 和多扫速 CV；本 skill 的 `chi_macro.py`、`donghua_method.py` 与它逐字节一致，适合写界面之外的组合。
 
@@ -87,7 +90,7 @@ steps:
 - **电流取整**：新威按 3 位小数写电流（mA），实际施加的就是这个值；电流很小时（< 0.01 mA）取整误差大，可在描述里加 `current_decimals: 4` 或直接写 `current_mA`。
 - **编码**：新威 GB2312（备注里的中文要是常用字）；CHI 只能 ASCII（路径、文件名不能有中文）；东华 UTF-8。
 - **单位差异**：CHI 的 CV `cl` 是段数（圈数 × 2），东华 CV 是圈数；CHI EIS `amp` 是幅值，东华是有效值 RMS。
-- **蓝电**：不要生成或猜测 `.spi`。先按 [references/land.md](references/land.md) 请用户提供 `.spi` + LANDProc 导出的 `.json` + 截图。在那之前可以给出工步表，让用户在 LANDProc 里手工输入。
+- **蓝电**：不直接写 `.spi` 二进制，生成 JSON 让用户在 LANDProc（`D:\Program Files\LAND\LANDProc.exe`）里 Json 导入、另存 .spi。循环次数是总遍数；跳转是“条件成立就跳”。只支持静置、倍率充放电、恒流充放电和循环，每步一个结束条件。LANDProc 导出的 JSON 会把很小的恒流电流写成 0，读方案以 .spi 为准。
 
 ## 上机清单（生成的文件第一次用之前）
 
@@ -98,7 +101,7 @@ steps:
 ## 验证情况
 
 - 新威：8 个真实 `.ndax`（0.2C / 1C 循环、倍率、GITT）的 `Step.xml`、`EditStep.xml` 解析后重新生成，逐字节一致；手写描述重新生成倍率程序和 GITT 程序，和原文件逐字段一致（只有日期和 Guid 不同）；单位、循环遍数、跳转规则和实测数据逐工步对过。生成的 5 个程序（含 GITT 跳转、恒流恒压充电）在 BTS 8.0 工步编辑器里打开，各项数值和 `show` 一致；**还没在仪器上试跑过。**
-- 蓝电：`land_cex_steps.py` 在 8 个真实 `.cex` 上和用蓝电 DLL 验证过的读取器逐工步一致。`.spi` 未解析。
+- 蓝电：`land_spi.py` 读 3 个方案的 `.spi` 和 LANDProc 导出的 JSON 逐字段一致（只有 JSON 丢掉的小电流不同）；8 个真实 `.cex` 里嵌的方案和实际执行的每一步类型、倍率一致，循环次数和实测遍数一致。`land_cex_steps.py` 和用蓝电 DLL 验证过的读取器逐工步一致。生成的 JSON 能否导入 LANDProc 待验证。
 - 辰华：多扫速 CV 宏在 CHI 660E 软件里 Test 通过（2026-12-12，未连仪器）。
 - 东华：生成的多扫速 CV、原位 EIS 方法在 DHMultiElec 里导入，参数全部一致（2026-12-12，未连仪器）。
 - 辰华、东华：生成结果和 ECSuite 方法生成器逐字节一致（三种电池类型的原位 EIS、多扫速 CV），ECSuite 的结果已对照用户真实方法文件验收。

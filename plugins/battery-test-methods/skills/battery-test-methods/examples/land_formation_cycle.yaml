@@ -1,0 +1,18 @@
+# 蓝电：化成 0.1C × 3 遍 + 循环 0.5C × 500 遍（负极半电池）。
+# land_spi.py gen 生成 JSON → LANDProc 里 Json 导入 → 核对 → 另存为 .spi。
+# 倍率按启动通道时填的活性物质质量和比容量换算；循环次数 count 就是总遍数。
+name: G-cycle
+record_interval: 60s
+protect: {v_lower: -0.5, v_upper: 3.5}
+steps:
+  - {type: rest, time: 1min}
+  - {type: rate_dchg, rate: 0.1, stop_v: 0.01, label: form}
+  - {type: rest, time: 10s}
+  - {type: rate_chg, rate: 0.1, stop_v: 2.0}
+  - {type: rest, time: 10s}
+  - {type: cycle, from: form, count: 3}
+  - {type: rate_dchg, rate: 0.5, stop_v: 0.01, label: cyc}
+  - {type: rest, time: 10s}
+  - {type: rate_chg, rate: 0.5, stop_v: 2.0}
+  - {type: rest, time: 10s}
+  - {type: cycle, from: cyc, count: 500}
