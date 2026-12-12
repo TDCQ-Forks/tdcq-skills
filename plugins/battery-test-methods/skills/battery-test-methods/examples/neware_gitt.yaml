@@ -20,7 +20,7 @@ steps:
     time: 30min
     stop_v: 0.01
     jumps:
-      - {if: "V <= 0.01", goto: relax_end}
+      - {if: "V < 0.01", goto: relax_end}
   - {type: rest, time: 2h}
   - {type: cycle, from: dis_pulse, count: 1000}       # 足够大，靠跳转条件结束
   - {type: rest, time: 2h, label: relax_end}
@@ -29,10 +29,10 @@ steps:
     rate: 0.1
     time: 30min
     jumps:
-      - {if: "V >= 2.0", goto: done}
+      - {if: "V > 2.0", goto: done}
   - type: rest
     time: 2h
     jumps:
-      - {if: "V >= 2.0", goto: done}
+      - {if: "V > 2.0", goto: done}
   - {type: cycle, from: chg_pulse, count: 1000}
   - {type: end, label: done}

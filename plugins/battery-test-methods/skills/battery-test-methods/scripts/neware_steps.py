@@ -61,9 +61,10 @@ VERIFIED_TYPES = {1, 2, 4, 5, 6}
 TEMPLATE_TYPES = {3, 7, 13, 19, 20}
 TYPE_BY_NAME = {v[0]: k for k, v in STEP_TYPES.items()}
 
-# 跳转条件的比较符。只见过 3（电压 ≥）和 5（电压 ≤），由 GITT 数据确认。
-CMP_TYPES = {3: ">=", 5: "<="}
-CMP_BY_OP = {v: k for k, v in CMP_TYPES.items()}
+# 跳转条件的比较符：3 = “>”、5 = “<”（BTS 8.0 工步编辑器的显示，没有“等于”），GITT 数据确认方向。
+# 4 见于官方模板（CycleIndex / StepIndex 条件），含义未确认。写描述时 >= / <= / ≥ / ≤ 也接受，按 > / < 处理。
+CMP_TYPES = {3: ">", 5: "<"}
+CMP_BY_OP = {">": 3, "<": 5, ">=": 3, "<=": 5, "≥": 3, "≤": 5}
 # 跳转条件的变量：type="1" 为电压（User_Info 里 VAR1=Voltage），值的单位 0.1 mV。
 CND_VARS = {1: "V"}
 
@@ -298,7 +299,6 @@ def describe_cnd(c: dict) -> str:
     t = int(c.get("type", -1))
     var = CND_VARS.get(t) or (f"{USER_VARS[t - 1]}(变量{t})" if 1 <= t <= len(USER_VARS) else f"变量{t}")
     op = CMP_TYPES.get(int(c.get("CmpType", -1)), f"比较{c.get('CmpType')}")
-    op = {">=": "≥", "<=": "≤"}.get(op, op)
     val = c.get("Value")
     if var == "V":
         val = fmt_num(raw_to_v(val), 4) + " V"
@@ -371,10 +371,8 @@ def render_table(prog: dict, title: str = "") -> str:
     m = mass_mg(prog)
     if g("MultCap"):
         meta.append(f"标称容量 {fmt_num(float(g('MultCap')) / 3600, 3)} mAh")
-    elif m is not None and g("SpecificCap"):
-        meta.append(f"活性物质 {fmt_num(m, 4)} mg")
     elif m is not None:
-        meta.append(f"SCQ {g('SCQ')}（没有比容量，含义未确认）")
+        meta.append(f"活性物质 {fmt_num(m, 4)} mg")
     if g("SpecificCap"):
         meta.append(f"标称比容量 {g('SpecificCap')} mAh/g")
     c1 = one_c_mA(prog)
@@ -688,11 +686,11 @@ def build_xml(spec: dict, style: str = "edit", warn=print) -> ET.Element:
             any_cnd = True
             o = _sub(lim, "Other", CndCount=str(len(jumps)))
             for k, j in enumerate(jumps, 1):
-                m = re.fullmatch(r"\s*V\s*(>=|<=|≥|≤)\s*([-\d.]+)\s*(V)?\s*", str(j.get("if", "")))
+                m = re.fullmatch(r"\s*V\s*(>=|<=|≥|≤|>|<)\s*([-\d.]+)\s*(V)?\s*", str(j.get("if", "")))
                 if not m:
                     raise SystemExit(f"第 {i} 步跳转条件 {j.get('if')!r} 看不懂；"
-                                     f"目前只支持电压条件，写成 'V <= 0.01' 或 'V >= 2.0'")
-                op = {"≥": ">=", "≤": "<="}.get(m.group(1), m.group(1))
+                                     f"目前只支持电压条件，写成 'V < 0.01' 或 'V > 2.0'")
+                op = m.group(1)
                 attrs = {"type": "1"}
                 attrs.update(CND_DEFAULT_ATTRS)
                 attrs.update(j.get("raw_attrs") or {})
