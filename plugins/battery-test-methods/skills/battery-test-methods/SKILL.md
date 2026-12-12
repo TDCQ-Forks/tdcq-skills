@@ -65,7 +65,7 @@ steps:
   - {type: end}
 ```
 
-工步类型：`rest`、`cc_chg`、`cc_dchg`、`cycle`、`end`（已用实测数据验证）；`cccv_chg`、`cv_chg`、`cccv_dchg`、`cv_dchg`、`pause` 的字段写法照新威官方模板（BTS 安装目录 `StepManager\Template\`），还没有实测数据，脚本会提示；其余类型字段名是推测的，脚本会警告。跳转条件 `jumps: [{if: "V < 0.01", goto: 步号或 label}]`，目前只支持电压，比较符只有 `<` 和 `>`（BTS 里没有“等于”，写 `<=` / `>=` 也按 `<` / `>` 处理）。时间写 `30s`、`3min`、`2h`、`1h30min` 或秒数。
+工步类型：`rest`、`cc_chg`、`cc_dchg`、`cycle`、`end`（已用实测数据验证）；`cccv_chg`、`cv_chg`、`cccv_dchg`、`cv_dchg`、`pause` 的字段写法照新威官方模板（BTS 安装目录 `StepManager\Template\`），还没有实测数据，脚本会提示；其余类型字段名是推测的，脚本会警告。跳转条件 `jumps: [{if: "V < 0.01", goto: 步号或 label}]`，目前只支持电压，比较符可写 `<`、`<=`、`>`、`>=`（对应 BTS 的 <、≤、>、≥）。时间写 `30s`、`3min`、`2h`、`1h30min` 或秒数。
 
 ### 常见程序（`examples/` 里都有，可直接 gen）
 

@@ -61,10 +61,10 @@ VERIFIED_TYPES = {1, 2, 4, 5, 6}
 TEMPLATE_TYPES = {3, 7, 13, 19, 20}
 TYPE_BY_NAME = {v[0]: k for k, v in STEP_TYPES.items()}
 
-# 跳转条件的比较符：3 = “>”、5 = “<”（BTS 8.0 工步编辑器的显示，没有“等于”），GITT 数据确认方向。
-# 4 见于官方模板（CycleIndex / StepIndex 条件），含义未确认。写描述时 >= / <= / ≥ / ≤ 也接受，按 > / < 处理。
-CMP_TYPES = {3: ">", 5: "<"}
-CMP_BY_OP = {">": 3, "<": 5, ">=": 3, "<=": 5, "≥": 3, "≤": 5}
+# 跳转条件的比较符（BTS 8.0 工步编辑器里设置后另存确认）：3 “>”、4 “≥”、5 “<”、6 “≤”。
+# 用户原有程序用的是 3 / 5，GITT 数据确认了方向。
+CMP_TYPES = {3: ">", 4: "≥", 5: "<", 6: "≤"}
+CMP_BY_OP = {">": 3, ">=": 4, "≥": 4, "<": 5, "<=": 6, "≤": 6}
 # 跳转条件的变量：type="1" 为电压（User_Info 里 VAR1=Voltage），值的单位 0.1 mV。
 CND_VARS = {1: "V"}
 
@@ -689,7 +689,7 @@ def build_xml(spec: dict, style: str = "edit", warn=print) -> ET.Element:
                 m = re.fullmatch(r"\s*V\s*(>=|<=|≥|≤|>|<)\s*([-\d.]+)\s*(V)?\s*", str(j.get("if", "")))
                 if not m:
                     raise SystemExit(f"第 {i} 步跳转条件 {j.get('if')!r} 看不懂；"
-                                     f"目前只支持电压条件，写成 'V < 0.01' 或 'V > 2.0'")
+                                     f"目前只支持电压条件，写成 'V < 0.01'、'V <= 0.01'、'V > 2.0' 或 'V >= 2.0'")
                 op = m.group(1)
                 attrs = {"type": "1"}
                 attrs.update(CND_DEFAULT_ATTRS)
