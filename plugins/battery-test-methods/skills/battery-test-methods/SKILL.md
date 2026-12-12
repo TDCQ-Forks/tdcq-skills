@@ -71,7 +71,7 @@ steps:
 | 化成 0.1C × 3 + 0.5C 长循环 | `neware_formation_cycle.yaml` | | |
 | 倍率 0.1 / 0.2 / 0.5 / 1 / 2C 各 5 圈再回 0.1C | `neware_rate.yaml` | | |
 | GITT（0.1C × 30 min 脉冲 + 2 h 弛豫，到截止电压跳出） | `neware_gitt.yaml` | | |
-| 恒流恒压充电（照官方模板） | `neware_cccv_experimental.yaml` | | |
+| 恒流恒压充电 | `neware_cccv_experimental.yaml` | | |
 | 多扫速 CV | | `chi_cv_multirate.yaml` | `donghua_cv.yaml` |
 | 原位 EIS（恒流到各电位点后测 EIS） | | `chi_insitu_eis.yaml` | `donghua_insitu_eis.yaml` |
 
@@ -91,12 +91,12 @@ steps:
 
 ## 上机清单（生成的文件第一次用之前）
 
-新威：工步编辑器是 BTS 安装目录里的 `BuildTest.exe`（例如 `D:\Program Files\NEWARE\BTSClient80\BuildTest.exe`），不连仪器也能打开；也可以从 BTS 客户端的工步编辑按钮进入。打开生成的 xml；逐步核对类型、电流 / 倍率、截止电压、时间、循环起点和遍数、跳转目标；在“工步信息”里核对活性物质质量和标称比容量；先在空闲通道用一个截短的程序（静置 10 s → 小电流放电 1 min → 结束）试跑，确认能启动、数据正常再上正式程序。
+新威：工步编辑器是 BTS 安装目录里的 `BuildTest.exe`（例如 `D:\Program Files\NEWARE\BTSClient80\BuildTest.exe`），不连仪器也能打开；也可以从 BTS 客户端的工步编辑按钮进入。单独打开时第一次会先弹“设置”窗口，量程要手填（按用户的仪器填，例如电压 5 V、电流 10 mA、多量程 1 / 5 / 10 mA；辅助通道电压、温度没接也要填个数，如 5 V、100 °C），确定后才进入工步表。打开生成的 xml；逐步核对类型、电流 / 倍率、截止电压、时间、循环起点和遍数、跳转目标；在“工步信息”里核对活性物质质量和标称比容量；先在空闲通道用一个截短的程序（静置 10 s → 小电流放电 1 min → 结束）试跑，确认能启动、数据正常再上正式程序。
 辰华：先在宏的 `folder:` 之后加一行 `macrotest`（只检查不执行），在 CHI 软件的 Macro Command 里运行确认无报错；去掉这一行再正式运行。
 东华：东华软件导入方法 xml → 逐个节点核对参数（尤其恒电流的电流符号和比较符）→ 先在假电池或空闲通道上跑一遍截短版。
 
 ## 验证情况
 
-- 新威：8 个真实 `.ndax`（0.2C / 1C 循环、倍率、GITT）的 `Step.xml`、`EditStep.xml` 解析后重新生成，逐字节一致；手写描述重新生成倍率程序和 GITT 程序，和原文件逐字段一致（只有日期和 Guid 不同）；单位、循环遍数、跳转规则和实测数据逐工步对过。**生成的 xml 能否被 BTS 客户端导入尚未在仪器电脑上验证。**
+- 新威：8 个真实 `.ndax`（0.2C / 1C 循环、倍率、GITT）的 `Step.xml`、`EditStep.xml` 解析后重新生成，逐字节一致；手写描述重新生成倍率程序和 GITT 程序，和原文件逐字段一致（只有日期和 Guid 不同）；单位、循环遍数、跳转规则和实测数据逐工步对过。生成的 5 个程序（含 GITT 跳转、恒流恒压充电）在 BTS 8.0 工步编辑器里打开，各项数值和 `show` 一致；**还没在仪器上试跑过。**
 - 蓝电：`land_cex_steps.py` 在 8 个真实 `.cex` 上和用蓝电 DLL 验证过的读取器逐工步一致。`.spi` 未解析。
 - 辰华、东华：生成结果和 ECSuite 方法生成器逐字节一致（三种电池类型的原位 EIS、多扫速 CV），ECSuite 的结果已对照用户真实方法文件验收。
