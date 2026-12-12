@@ -22,7 +22,7 @@
 生成时以 assets/donghua/ 里的模板节点为底（来自 ECSuite，对照用户真实方法文件验证），只改参数值。
 
 已知的坑
-  - “恒电流”节点 ParamId=25 的名字叫“阶跃电位(V)”，实际是电流，单位 mA，负值放电、正值充电。
+  - “恒电流”节点 ParamId=25 在文件里叫“阶跃电位(V)”，实际是电流，单位 mA，负值放电、正值充电（软件界面显示“阶跃电流(mA)”）。
   - EIS 的振幅 ParamId=36 是有效值（V RMS）。
 """
 from __future__ import annotations
