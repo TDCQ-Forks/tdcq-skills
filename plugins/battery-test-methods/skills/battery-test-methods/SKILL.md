@@ -15,7 +15,7 @@ description: 读懂和编写电池 / 电化学测试仪器的测试程序：新�
 | 东华 DH 工作站 | 方法 `.xml` | `donghua_method.py show` | `donghua_method.py gen` | [references/donghua.md](references/donghua.md) |
 
 ```bash
-S=<本 skill 目录>/scripts
+S=<本 skill 目录>/scripts      # 本 SKILL.md 所在文件夹里的 scripts；PowerShell 写 $S = '…\scripts'
 python $S/neware_steps.py extract 样品.ndax -o 输出目录     # 从 .ndax 复制出 Step.xml、EditStep.xml、TestInfo.xml
 python $S/neware_steps.py show 样品.ndax                    # 或 show 某个工步.xml
 python $S/neware_steps.py show 工步.xml --spec > 描述.json   # 现有程序 → 可编辑的描述，改完再 gen
