@@ -1,6 +1,6 @@
 {
   "name": "project-obsidian-notes",
-  "description": "项目 Obsidian 笔记：在项目文件夹里多步工作时，开工先读总览，过程中用双链笔记记录做了什么、为什么、结果和概念之间的联系",
+  "description": "项目 Obsidian 笔记（大文件夹 + 子项目）：先读根目录索引确定子项目，再读该子项目总览，过程中用双链笔记记录做了什么、为什么、结果和联系",
   "author": {
     "name": "TDCQ-Forks"
   }
