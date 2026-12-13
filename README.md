@@ -8,6 +8,7 @@
 | kepu-video | SciReel 科普视频：写口播稿 → 审稿 → 配音、代码动画、字幕、三版封面、B站/抖音发布简介；工作流主文档和各期补充在 `references/` 里 |
 | project-obsidian-notes | 项目 Obsidian 笔记：session 开在大文件夹上，每个子文件夹是一个任务；根目录 `_笔记/00-索引.md` 列出所有子项目，各子项目有自己的 `_笔记/`，概念笔记全库共用 |
 | battery-test-methods | 电池 / 电化学测试程序：读懂和编写新威 BTS 工步文件（.xml、.ndax）、蓝电 LAND 方案（读 .spi / .cex，写成 LANDProc 可导入的 JSON）、辰华 CHI 宏（.mcr）、东华方法（.xml）；附 Python 标准库脚本（读成步骤表、从 YAML 生成、逐字段比较）和常用程序样例（化成循环、倍率、GITT、多扫速 CV、原位 EIS）。也能装进 Codex 和 Gemini（Antigravity），见下文 |
+| multi-account-collab | 多账号协同：两个 Claude 账号（taiyujin0816 / tyjin0816）在桌面 App 里各开独立 worktree 同时做同一个项目；分工写进 `CLAUDE.md`，实时状态放仓库外的 `<项目>-shared/TASKS.md` 和 `HANDOFF.md`，每轮结束由一个不开 worktree 的会话合并 |
 
 ## 安装
 

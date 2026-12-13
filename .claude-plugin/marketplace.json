@@ -27,6 +27,11 @@
       "name": "battery-test-methods",
       "source": "./plugins/battery-test-methods",
       "description": "电池 / 电化学测试程序：读懂和编写新威 BTS 工步文件、辰华 CHI 宏、东华方法文件，从蓝电 .cex 反推工步（恒流充放电、化成循环、倍率、GITT、CV、原位 EIS）"
+    },
+    {
+      "name": "multi-account-collab",
+      "source": "./plugins/multi-account-collab",
+      "description": "多账号协同：在 Claude 桌面 App 里让两个 Claude 账号各用独立 worktree 同时做同一个项目，靠仓库外共享文件夹交接，最后由人合并"
     }
   ]
 }

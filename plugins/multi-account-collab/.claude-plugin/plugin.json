@@ -1,0 +1,7 @@
+{
+  "name": "multi-account-collab",
+  "description": "多账号协同：在 Claude 桌面 App 里让两个 Claude 账号各用独立 worktree 同时做同一个项目，靠仓库外共享文件夹交接，最后由人合并",
+  "author": {
+    "name": "TDCQ-Forks"
+  }
+}
