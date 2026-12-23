@@ -20,7 +20,7 @@ description: "SCI综述论文的分阶段写作流程：选题、检索策略、
 ## 适用范围
 
 - **适用**：写综述论文或 Review、写学位论文的文献综述章节、给开题报告做系统的文献梳理、搭建综述用的文献库、做跨文献的批判性分析或设计综述框架。
-- **不适用**：只想找几篇论文或回答一个文献问题，用 nature-academic-search；只想润色已有文字，用 nature-polishing；精读单篇论文，用 nature-paper-xray 或 nature-paper-card。
+- **不适用**：只想找几篇论文或回答一个文献问题，用 nature-academic-search；只想润色已有文字，英文用 academic-humanizer，中文用 humanizer-zh；精读单篇论文，用 nature-paper-xray 或 nature-paper-card。
 
 ## 铁律（每个阶段都要遵守）
 
@@ -254,7 +254,7 @@ description: "SCI综述论文的分阶段写作流程：选题、检索策略、
 
 **产出**：`07_drafts/sec_X_vN.md`。一节写完自查通过后，接着写下一节。
 
-**可选**：内容定稿后，用 nature-writing 调整论证结构，中文稿用 nature-polishing 打磨语言。英文稿每节交付前都用 academic-humanizer 过一遍，不用 humanizer。
+**可选**：内容定稿后，用 nature-writing 调整论证结构，中文稿用 humanizer-zh 打磨语言，并参考 researchwrite 技能的 `references/chinese-review-writing-style.md`（和用户的写作规范冲突时听规范的）。英文稿每节交付前都用 academic-humanizer 过一遍，不用 humanizer。
 
 ## 阶段 8：核查与交付
 
@@ -272,6 +272,6 @@ description: "SCI综述论文的分阶段写作流程：选题、检索策略、
 | 合法获取全文 | nature-downloader |
 | 单篇精读，补充证据矩阵 | nature-paper-xray，nature-paper-card |
 | 正文论证 | nature-writing |
-| 语言润色 | 英文稿用 academic-humanizer，中文稿用 nature-polishing |
+| 语言润色 | 英文稿用 academic-humanizer，中文稿用 humanizer-zh |
 | 引用核查 | nature-ref-verifier |
 | 配图、Word 排版 | nature-figure，nature-paper2word |
