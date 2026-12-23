@@ -75,7 +75,7 @@ description: 在大文件夹里按子文件夹做多步工作（计算、数据�
 
 ## 怎么写（工具）
 
-- **直接写 .md 文件**：在项目所在环境用相应工具（工作区用 Write/Edit，用户电脑用 device bash，WSL 用 `wsl_write_file` / `wsl_edit_file`）。
+- **直接写 .md 文件**：在项目所在环境用相应工具（当前工作区能直接访问的用 Write/Edit，只在用户 Windows 上的用本地文件工具，WSL 用 `wsl_write_file` / `wsl_edit_file`）。
 - **不要用 `obsidian create/append content=...` 写正文**：它会把 `\t`、`\n` 转义掉，`\theta`、`\Delta`、Windows 路径这类反斜杠内容会被破坏，而这些笔记里公式很多。
 - **改名或移动笔记**：Obsidian 开着、CLI 可用时用 `obsidian rename` / `obsidian move`，让别的笔记里的链接自动更新；否则改名后用 grep 在整个大文件夹里找出所有 `[[旧名` 手动改掉。
 - **不要手写“反向链接列表”**：Obsidian 会自动显示哪些笔记链到这里，手写既费 token 又会过时。

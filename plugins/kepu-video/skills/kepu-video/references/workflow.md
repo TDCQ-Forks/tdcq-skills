@@ -1,3 +1,5 @@
+> **2026-12-13 迁移说明**：本文写于旧目录时期，原样保留作为历史。文中的 `E:\Cage_data\SciReel\`（WSL `/mnt/e/Cage_data/SciReel/`）现在对应 `E:\Claude_work\SciReel\`；`.venv` 在 `E:\Claude_work\SciReel\.venv`；新一期用 `tools\new_episode.py` 从 `templates\` 开，不再从上一期复制 src；device_* / 云端预览 / Antigravity 相关做法不适用于本机 Claude Code。和 `CLAUDE.md` 冲突时以 `CLAUDE.md` 为准。
+
 # SciReel 科普视频工作流
 
 每期视频 4 步：**发选题 → 审稿 → 说开始做 → 收片/修改**。
