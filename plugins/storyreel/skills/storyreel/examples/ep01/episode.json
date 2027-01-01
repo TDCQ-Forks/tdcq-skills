@@ -1,0 +1,97 @@
+{
+  "ep": "01",
+  "slug": "第01期-跨年夜认爹",
+  "title": "跨年夜在广场认爹",
+  "fps": 24,
+  "width": 1920,
+  "height": 1080,
+  "tts_voice": "zh-CN-YunxiNeural",
+  "tts_rate": "+16%",
+  "tts_pitch": "+2Hz",
+  "tts_subs": [],
+  "num_replacements": [
+    ["十五块", "15块"]
+  ],
+  "num_protect": ["一个", "两秒", "三个", "两个"],
+  "bgm": {
+    "enabled": true,
+    "bpm": 116,
+    "gain": 0.095,
+    "file": null
+  },
+  "cover": {
+    "pill_16x9": "今日副本 · 沙雕剧场",
+    "title_16x9": "跨年夜在广场认爹",
+    "subtitle_16x9": "大叔：你这压岁钱还带扫码的？！",
+    "pill_3x4": "今日人生副本 EP01",
+    "title_3x4": "跨年夜广场认爹",
+    "subtitle_3x4": "大叔居然真掏红包？"
+  },
+  "segments": {
+    "seg01": {
+      "kind": "hook",
+      "pad_after": 0.35,
+      "keyframe_offsets": [
+        1.0,
+        3.0,
+        5.2
+      ],
+      "sfx": [
+        {"type": "firework", "offset": 0.15, "gain": 0.45},
+        {"type": "impact", "offset": 2.1, "gain": 0.65},
+        {"type": "whoosh", "offset": 4.2, "gain": 0.5}
+      ]
+    },
+    "seg02": {
+      "kind": "story",
+      "pad_after": 0.3,
+      "keyframe_offsets": [
+        2.5,
+        {"at": "觉得自己", "offset": 1.0}
+      ],
+      "sfx": [
+        {"type": "ding", "at": "推推眼镜", "offset": 0.3, "gain": 0.48},
+        {"type": "sparkle", "at": "觉得自己", "offset": 0.1, "gain": 0.42}
+      ]
+    },
+    "seg03": {
+      "kind": "story",
+      "pad_after": 0.45,
+      "keyframe_offsets": [
+        {"at": "直接一个", "offset": 1.0},
+        {"at": "爸", "offset": 0.35}
+      ],
+      "sfx": [
+        {"type": "firework", "offset": 0.25, "gain": 0.5},
+        {"type": "whoosh", "at": "直接一个", "offset": 0.0, "gain": 0.55},
+        {"type": "impact", "at": "直接一个", "offset": 1.25, "gain": 0.8},
+        {"type": "boing", "at": "爸", "offset": 0.05, "gain": 0.55}
+      ]
+    },
+    "seg04": {
+      "kind": "story",
+      "pad_after": 0.35,
+      "keyframe_offsets": [
+        2.4,
+        {"at": "红包", "offset": 0.4}
+      ],
+      "sfx": [
+        {"type": "wind", "offset": 0.15, "gain": 0.38},
+        {"type": "sparkle", "at": "红包", "offset": 0.0, "gain": 0.55}
+      ]
+    },
+    "seg05": {
+      "kind": "ending",
+      "pad_after": 0.9,
+      "keyframe_offsets": [
+        1.5,
+        {"at": "微信转我", "offset": 0.3}
+      ],
+      "sfx": [
+        {"type": "whoosh", "at": "亮出", "offset": -0.1, "gain": 0.5},
+        {"type": "wechat_ding", "at": "收款码", "offset": 0.0, "gain": 0.55},
+        {"type": "impact", "at": "微信转我", "offset": 0.05, "gain": 0.65}
+      ]
+    }
+  }
+}

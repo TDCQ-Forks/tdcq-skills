@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>StoryReel Vector Renderer</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { overflow: hidden; background: #090D24; }
+  svg { display: block; }
+</style>
+</head>
+<body>
+<svg id="stage" viewBox="0 0 1920 1080" width="1920" height="1080" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="timeline_data.js"></script>
+<script src="characters.js"></script>
+<script src="episode_chars.js"></script>
+<script src="scenes.js"></script>
+<script>
+  const stage = document.getElementById('stage');
+
+  function setStage(w, h) {
+    stage.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    stage.setAttribute('width', String(w));
+    stage.setAttribute('height', String(h));
+  }
+
+  window.renderAt = function (globalT) {
+    const A = window.StoryArt;
+    const tl = window.STORY_TIMELINE;
+    const segs = tl.segments;
+    // 加 2 ms 容差：避免切段那一帧因小数误差仍算在上一段
+    const seg = segs.find(s => globalT + 0.002 < s.end) || segs[segs.length - 1];
+    const t = Math.max(0, globalT - seg.start);
+    const talking = t >= 0.05 && t <= seg.audio_dur;
+    const sub = (seg.subtitles || []).find(s => t >= s.start && t <= s.end);
+    const fn = window.StoryScenes[seg.id] || window.StoryScenes.defaultScene;
+    if (!fn) throw new Error(`scenes.js 里没有 ${seg.id}`);
+    setStage(tl.width, tl.height);
+    stage.innerHTML = A.svgDefs() + fn(t, seg.dur, talking, seg) + A.drawBottomSubtitle(sub ? sub.text : '');
+  };
+
+  // 封面构图写在本期 scenes.js 的 StoryScenes.renderCover(ratio, cov)；没写时只出背景加标题
+  window.renderCover = function (ratio) {
+    const A = window.StoryArt;
+    const tl = window.STORY_TIMELINE;
+    const cov = tl.cover || {};
+    const [w, h] = ratio === '3x4' ? [1080, 1440] : [1920, 1080];
+    setStage(w, h);
+    if (typeof window.StoryScenes.renderCover === 'function') {
+      stage.innerHTML = A.svgDefs() + window.StoryScenes.renderCover(ratio, cov);
+      return;
+    }
+    const k = ratio === '3x4' ? 1.3334 : 1;
+    stage.innerHTML = `${A.svgDefs()}
+      <g transform="translate(${(w - 1920 * k) / 2},0) scale(${k})">${A.drawNightPlazaBG(1.2, { hideClock: true })}</g>
+      ${A.coverTitles(ratio, cov)}`;
+  };
+</script>
+</body>
+</html>

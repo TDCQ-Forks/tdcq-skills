@@ -19,6 +19,11 @@
       "description": "SciReel 科普视频：从主题写口播稿、审稿，再做成带字幕的视频、三版封面和发布简介"
     },
     {
+      "name": "storyreel",
+      "source": "./plugins/storyreel",
+      "description": "StoryReel 沙雕短剧动画（今日副本 / 人生副本）：从主题写口播稿、审稿，再用纯代码做成带配音、音效、字幕的视频、双版封面和发布简介"
+    },
+    {
       "name": "project-obsidian-notes",
       "source": "./plugins/project-obsidian-notes",
       "description": "项目 Obsidian 笔记（大文件夹 + 子项目）：先读根目录索引确定子项目，再读该子项目总览，过程中用双链笔记记录做了什么、为什么、结果和联系"
