@@ -660,6 +660,18 @@
       <text x="${cx}" y="${y.s}" ${font} fill="#FFFFFF" stroke="#000" stroke-width="17" stroke-linejoin="round" paint-order="stroke fill" font-size="${size(sub, 64)}">${sub}</text>`;
   }
 
+  // 作者水印接口：text 为空就什么都不画
+  function drawWatermark(cfg, w, h) {
+    const { text = '', position = 'top-left', opacity = 0.6, size = 30 } = cfg || {};
+    if (!String(text).trim()) return '';
+    const [v, side] = position.split('-');
+    const x = side === 'right' ? w - 40 : 40;
+    const y = v === 'bottom' ? h - 32 : 32 + size;
+    return `<text x="${x}" y="${y}" text-anchor="${side === 'right' ? 'end' : 'start'}" opacity="${opacity}"
+      font-family="Microsoft YaHei, Noto Sans SC, SimHei, sans-serif" font-size="${size}" font-weight="700"
+      fill="#FFFFFF" stroke="#000000" stroke-width="5" stroke-linejoin="round" paint-order="stroke fill">${text}</text>`;
+  }
+
   // 念到某个短语的时刻（段内秒数）。短语照 script.md 原文写；找不到时用 fallback，并在出关键帧时报出来
   function when(seg, phrase, fallback = 0) {
     const k = seg && seg.text ? seg.text.indexOf(phrase) : -1;
@@ -672,7 +684,7 @@
   }
 
   window.StoryArt = {
-    when, coverTitles,
+    when, coverTitles, drawWatermark,
     INK, clamp, lerp, easeOut, easeInOut, prog, lin, shake,
     svgDefs, drawNightPlazaBG, drawFirework, drawSpeedlines,
     drawSparkle, drawAngerVein, drawSweatDrop,

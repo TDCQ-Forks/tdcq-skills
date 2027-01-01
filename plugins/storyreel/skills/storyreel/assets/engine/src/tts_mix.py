@@ -504,15 +504,15 @@ async def main():
         raise SystemExit("混音失败：\n" + res.stderr.decode("utf-8", "replace"))
 
     data = {
-        "ep": cfg.get("ep", "01"), "slug": cfg.get("slug", ROOT.name), "title": cfg.get("title", ""),
-        "cover": cfg.get("cover", {}), "total_dur": round(total_dur, 6), "total_frames": cur_f,
+        "slug": cfg.get("slug", ROOT.name), "title": cfg.get("title", ""),
+        "cover": cfg.get("cover", {}), "watermark": cfg.get("watermark", {}), "total_dur": round(total_dur, 6), "total_frames": cur_f,
         "fps": fps, "width": int(cfg.get("width", 1920)), "height": int(cfg.get("height", 1080)),
         "segments": timeline,
     }
     (SRC_DIR / "timeline.json").write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
     (SRC_DIR / "timeline_data.js").write_text(
         "window.STORY_TIMELINE = " + json.dumps(data, ensure_ascii=False) + ";\n", encoding="utf-8")
-    srt_path = OUT_DIR / f"第{data['ep']}期.srt"
+    srt_path = OUT_DIR / f"{data['slug']}.srt"
     write_srt(timeline, srt_path)
     print(f"已写出 {full_mix.name}、timeline.json、timeline_data.js、{srt_path.name}")
 

@@ -13,13 +13,18 @@ description: "用户想做沙雕短剧动画时使用：今日副本、人生副
 
 | 要做什么 | 读哪个 |
 |---|---|
-| 写稿、改稿 | `references/script_format.md`，样例 `examples/ep01/script.md` |
-| 做画面 | `references/style_guide.md`、`references/engine.md`，样例 `examples/ep01/scenes.js` |
+| 写稿、改稿 | `references/script_format.md`，样例 `examples/new-year/script.md` |
+| 做画面 | `references/style_guide.md`、`references/engine.md`，样例 `examples/new-year/scenes.js` |
 | 审关键帧和成片 | `references/review.md` |
-| 写发布简介 | `references/publish.md`，样例 `examples/ep01/ep01_简介.md` |
+| 写发布简介 | `references/publish.md`，样例 `examples/new-year/发布简介.md` |
 | 脚本报错、画面异常 | `references/pitfalls.md` |
 
-每期一个文件夹 `第XX期-主题名/`，放在用户指定的系列文件夹里；没指定就放在当前工作文件夹的 `StoryReel/` 下，并告诉用户。新一期的期号 = 已有最大期号 + 1。系列文件夹里有 `CLAUDE.md` 或笔记时先读，和本文件冲突时听它们的。
+每期一个文件夹 `YYYYMMDD-主题名/`，放在用户指定的系列文件夹里；没指定就放在当前工作文件夹的 `StoryReel/` 下，并告诉用户。系列文件夹里有 `CLAUDE.md` 或笔记时先读，和本文件冲突时听它们的。
+
+## 期号和水印
+
+- **不标期号**：画面、封面、文件名、发布文字里都不写「第 X 期」「EP X」，文件夹用日期区分。`check_episode.py` 会查。
+- **作者水印默认不加**。接口是 `src/episode.json` 的 `watermark.text`，留空就不显示；用户说要加并给出署名时才填，别自己编，也别拿 SciReel 的署名来用。
 
 ## 三个停下来等用户的地方
 
@@ -60,7 +65,7 @@ $env:PYTHONIOENCODING = 'utf-8'; $env:TEMP = $env:TMP = "$PWD\.tmp"; mkdir .tmp 
 **1. 建工程**
 
 ```text
-python <skill>/scripts/new_episode.py --dest <本期文件夹> --ep XX --title "本期标题"
+python <skill>/scripts/new_episode.py --dest <本期文件夹> --title "本期标题"
 ```
 
 按 `script.md` 填 `src/episode.json`（字段见 `references/engine.md`）。
@@ -98,7 +103,7 @@ python <skill>/scripts/qc_video.py
 
 全片渲染放后台跑。质检全部通过后，打开 `.tmp/qc/sheet.jpg` 看一遍。
 
-**8. 发布简介**：按 `references/publish.md` 写 `output/epXX_简介.md`，再跑 `check_episode.py --stage final`。回复里也按同样的代码块贴出来。
+**8. 发布简介**：按 `references/publish.md` 写 `output/发布简介.md`，再跑 `check_episode.py --stage final`。回复里也按同样的代码块贴出来。
 
 **9. 交付**：删掉 `.tmp/`、`src/__pycache__`、`assets/audio/bgm_sfx.wav`、`assets/audio/full_mix.wav`。交付物都在 `output/`：成片 MP4、SRT、`cover_16x9.png`、`cover_3x4.png`、总览图、发布简介。告诉用户验证了什么、没验证什么。Claude 听不到声音，配音语气、音效和 BGM 的音量要请用户自己听一遍。
 

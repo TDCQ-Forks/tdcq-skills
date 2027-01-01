@@ -22,6 +22,14 @@ def mmss(t):
     return f"{int(t) // 60:02d}:{int(t) % 60:02d}"
 
 
+NUMBERED = re.compile(r"(?<![A-Za-z])EP\s*\.?\d+|第\s*[\d零一二三四五六七八九十百]+\s*[期集]", re.I)
+
+
+def check_numbers(where, text, err):
+    for m in sorted(set(NUMBERED.findall(text))):
+        err.append(f"{where}里有期号「{m}」，这个系列不标期号")
+
+
 def check_brief(txt, tl, err, warn):
     blocks = [b.strip() for b in re.findall(r"```text\r?\n(.*?)\r?\n```", txt, flags=re.S)]
     if len(blocks) != 7:
@@ -61,6 +69,9 @@ def check(root, final):
     if "待填写" in json.dumps(ep.get("cover", {}), ensure_ascii=False):
         err.append("episode.json 的封面文字还有「待填写」")
 
+    check_numbers("封面文字或标题", " ".join([ep.get("title", ""), ep.get("slug", ""), *map(str, ep.get("cover", {}).values())]), err)
+    check_numbers("scenes.js ", scenes or "", err)
+
     if scenes is None:
         err.append("缺少 src/scenes.js")
         scenes = ""
@@ -77,8 +88,8 @@ def check(root, final):
         err.append("缺少 src/timeline.json，先运行 python src/tts_mix.py")
         return err, warn
     tl = json.loads(tl_txt)
-    for k in ("ep", "slug", "title", "cover"):
-        if tl.get(k) != ep.get(k):
+    for k in ("slug", "title", "cover", "watermark"):
+        if (tl.get(k) or {}) != (ep.get(k) or {}):
             err.append(f"episode.json 的 {k} 改过但时间轴没更新，运行 python src/tts_mix.py --mix-only")
     if script is not None:
         said = [m.strip() for m in re.findall(r"^第\d+段：(.+)$", script, flags=re.M)]
@@ -105,17 +116,18 @@ def check(root, final):
             err.append(f"缺少封面 output/{c}")
 
     if final:
-        mp4, n = out / f"{tl['slug']}.mp4", tl["ep"]
+        mp4 = out / f"{tl['slug']}.mp4"
         if not mp4.exists():
             err.append(f"缺少成片 output/{mp4.name}")
         elif mp4.stat().st_mtime < newest:
             warn.append("成片比场景代码或时间轴旧，确认改动已经渲染进去")
-        if not (out / f"第{n}期.srt").exists():
-            err.append(f"缺少字幕 output/第{n}期.srt")
-        brief = read(out / f"ep{n}_简介.md")
+        if not (out / f"{tl['slug']}.srt").exists():
+            err.append(f"缺少字幕 output/{tl['slug']}.srt")
+        brief = read(out / "发布简介.md")
         if brief is None:
-            err.append(f"缺少发布简介 output/ep{n}_简介.md")
+            err.append("缺少发布简介 output/发布简介.md")
         else:
+            check_numbers("发布简介", brief, err)
             check_brief(brief, tl, err, warn)
     return err, warn
 

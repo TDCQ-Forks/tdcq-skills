@@ -36,7 +36,8 @@
     const fn = window.StoryScenes[seg.id] || window.StoryScenes.defaultScene;
     if (!fn) throw new Error(`scenes.js 里没有 ${seg.id}`);
     setStage(tl.width, tl.height);
-    stage.innerHTML = A.svgDefs() + fn(t, seg.dur, talking, seg) + A.drawBottomSubtitle(sub ? sub.text : '');
+    stage.innerHTML = A.svgDefs() + fn(t, seg.dur, talking, seg) + A.drawBottomSubtitle(sub ? sub.text : '')
+      + A.drawWatermark(tl.watermark, tl.width, tl.height);
   };
 
   // 封面构图写在本期 scenes.js 的 StoryScenes.renderCover(ratio, cov)；没写时只出背景加标题
@@ -45,15 +46,17 @@
     const tl = window.STORY_TIMELINE;
     const cov = tl.cover || {};
     const [w, h] = ratio === '3x4' ? [1080, 1440] : [1920, 1080];
+    const wm = tl.watermark || {};
+    const mark = wm.on_cover === false ? '' : A.drawWatermark(wm, w, h);
     setStage(w, h);
     if (typeof window.StoryScenes.renderCover === 'function') {
-      stage.innerHTML = A.svgDefs() + window.StoryScenes.renderCover(ratio, cov);
+      stage.innerHTML = A.svgDefs() + window.StoryScenes.renderCover(ratio, cov) + mark;
       return;
     }
     const k = ratio === '3x4' ? 1.3334 : 1;
     stage.innerHTML = `${A.svgDefs()}
       <g transform="translate(${(w - 1920 * k) / 2},0) scale(${k})">${A.drawNightPlazaBG(1.2, { hideClock: true })}</g>
-      ${A.coverTitles(ratio, cov)}`;
+      ${A.coverTitles(ratio, cov)}${mark}`;
   };
 </script>
 </body>

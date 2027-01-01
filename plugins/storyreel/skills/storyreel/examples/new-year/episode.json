@@ -1,6 +1,5 @@
 {
-  "ep": "01",
-  "slug": "第01期-跨年夜认爹",
+  "slug": "跨年夜认爹",
   "title": "跨年夜在广场认爹",
   "fps": 24,
   "width": 1920,
@@ -19,11 +18,18 @@
     "gain": 0.095,
     "file": null
   },
+  "watermark": {
+    "text": "",
+    "position": "top-left",
+    "opacity": 0.6,
+    "size": 30,
+    "on_cover": true
+  },
   "cover": {
     "pill_16x9": "今日副本 · 沙雕剧场",
     "title_16x9": "跨年夜在广场认爹",
     "subtitle_16x9": "大叔：你这压岁钱还带扫码的？！",
-    "pill_3x4": "今日人生副本 EP01",
+    "pill_3x4": "今日人生副本",
     "title_3x4": "跨年夜广场认爹",
     "subtitle_3x4": "大叔居然真掏红包？"
   },

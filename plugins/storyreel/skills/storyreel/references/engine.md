@@ -3,7 +3,7 @@
 模板在 `<skill>/assets/engine/src/`，`new_episode.py` 会复制到本期 `src/`。★ 是每期要改的。
 
 ```text
-第XX期-主题名/
+YYYYMMDD-主题名/
 ├── script.md              ★ 定稿口播
 ├── assets/audio/          每段配音、逐词时间缓存、混音
 ├── src/
@@ -20,12 +20,13 @@
 
 | 字段 | 说明 |
 |---|---|
-| `slug` | 成片文件名，默认等于文件夹名 |
+| `slug` | 成片和 SRT 的文件名，默认是文件夹名去掉日期 |
 | `tts_voice` `tts_rate` `tts_pitch` | 配音角色、语速、音调 |
 | `tts_subs` | 读音替换，`[["重来", "虫来"]]`，只影响配音 |
 | `num_replacements` `num_protect` | 字幕数字替换；保护词里的字不替换、也不从中间断行 |
 | `bgm` | `enabled`、`bpm`、`gain`；`file` 填本地音乐路径则改用它（循环播放，末尾淡出） |
 | `cover` | 两版封面的胶囊、主标题、副标题 |
+| `watermark` | 作者水印，默认不加。`text` 留空不显示，填了就出现在全片和封面；`position`（`top-left` `top-right` `bottom-left` `bottom-right`）、`opacity`、`size`；`on_cover: false` 时封面不带 |
 | `segments.segNN` | `kind`（hook / story / ending）、`pad_after`（段尾停顿秒数）、`sfx`、`keyframe_offsets` |
 
 改完 `episode.json` 要再跑 `python src/tts_mix.py --mix-only`，画面才会读到。
