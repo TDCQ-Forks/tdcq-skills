@@ -2,11 +2,13 @@
 
   python src/render.py --keyframes                  全部关键帧 + 两版封面
   python src/render.py --keyframes --only seg01,3   只出这几段
+  python src/render.py --preview                    每 0.75 秒一帧拼图，查提前露底和背景露边（不渲视频）
   python src/render.py --cover-only                 只出封面
   python src/render.py --video                      1080p 全片
   python src/render.py --patch-segments 3,5         只重渲这几段，拼回已有成片
 """
 import argparse
+import io
 import json
 import os
 import shutil
@@ -16,7 +18,7 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
-from ffutil import ff_cmd, ff_path
+from ffutil import ff_cmd, ff_path, find_font
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC_DIR = ROOT / "src"
@@ -110,6 +112,67 @@ def render_keyframes(only=None, frames=True, covers=True):
         for w in st.page.evaluate("Object.keys(window.__storyWarnings || {})"):
             print(f"  [注意] {w}")
         st.browser.close()
+
+
+def magenta(rgb):
+    return sum(r > 150 and b > 150 and g < 60 and abs(r - b) < 40 for r, g, b in zip(rgb[::3], rgb[1::3], rgb[2::3]))
+
+
+def exposed_edges(im):
+    """预览时把网页底色换成品红；画面四边出现品红，说明背景没盖满。"""
+    w, h = im.size
+    sides = {"上": (0, 0, w, 2), "下": (0, h - 2, w, h), "左": (0, 0, 2, h), "右": (w - 2, 0, w, h)}
+    return [k for k, box in sides.items()
+            if magenta(im.crop(box).tobytes()) > 20]
+
+
+def render_preview(only=None, step=0.75, per_sheet=30):
+    from PIL import Image, ImageDraw, ImageFont
+    tl = load_timeline()
+    check_nums(only or set(), tl)
+    out = TMP_DIR / "preview"
+    shutil.rmtree(out, ignore_errors=True)
+    out.mkdir(parents=True)
+    fp = find_font()
+    font = ImageFont.truetype(fp, 17) if fp else ImageFont.load_default()
+    tw, th, hdr, cols = 480, 270, 24, 6
+    thumbs, bad = [], []
+    with sync_playwright() as pw:
+        st = Stage(pw, tl)
+        st.page.evaluate("document.documentElement.style.background = document.body.style.background = '#FF00FF'")
+        for s in tl["segments"]:
+            if only and s["num"] not in only:
+                continue
+            last, sub = s["dur"] - 0.05, max(1, round(step / 0.25))  # 露边每 0.25 秒查一次，震屏很短
+            ts, k = [], 0
+            while 0.05 + k * step / sub < last:
+                ts.append((0.05 + k * step / sub, k % sub == 0))
+                k += 1
+            for t, keep in ts + [(last, True)]:
+                im = Image.open(io.BytesIO(st.shot(s["start"] + t))).convert("RGB")
+                edges = exposed_edges(im)
+                if edges:
+                    bad.append(f"{s['id']} {t:.2f}s（{''.join(edges)}）")
+                if keep:
+                    thumbs.append((f"{s['id']}  {t:.2f}s" + ("  露边" if edges else ""), im.resize((tw, th), Image.Resampling.LANCZOS)))
+        warns = st.page.evaluate("Object.keys(window.__storyWarnings || {})")
+        st.browser.close()
+    for n in range(0, len(thumbs), per_sheet):
+        part = thumbs[n:n + per_sheet]
+        sheet = Image.new("RGB", (cols * tw, (len(part) + cols - 1) // cols * (th + hdr)), (18, 22, 36))
+        draw = ImageDraw.Draw(sheet)
+        for i, (cap, im) in enumerate(part):
+            x, y = i % cols * tw, i // cols * (th + hdr)
+            draw.text((x + 6, y + 2), cap, fill=(255, 224, 102), font=font)
+            sheet.paste(im, (x, y + hdr))
+        p = out / f"preview_{n // per_sheet + 1}.jpg"
+        sheet.save(p, quality=86)
+        print(f"  {p}")
+    for w in warns:
+        print(f"  [注意] {w}")
+    for b in bad:
+        print(f"  [露边] {b}")
+    print(f"预览 {len(thumbs)} 帧，" + (f"背景露边 {len(bad)} 处，用 A.camera() 改" if bad else "没有背景露边"))
 
 
 def run_ff(args, what):
@@ -213,15 +276,19 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(description="StoryReel 渲染")
     g = ap.add_mutually_exclusive_group(required=True)
     g.add_argument("--keyframes", action="store_true")
+    g.add_argument("--preview", action="store_true")
     g.add_argument("--cover-only", action="store_true")
     g.add_argument("--video", action="store_true")
     g.add_argument("--patch-segments", metavar="N,N")
-    ap.add_argument("--only", help="配合 --keyframes，只出这几段，如 seg01,seg03")
+    ap.add_argument("--only", help="配合 --keyframes 或 --preview，只出这几段，如 seg01,seg03")
+    ap.add_argument("--step", type=float, default=0.75, help="配合 --preview，隔几秒一帧")
     a = ap.parse_args()
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     TMP_DIR.mkdir(parents=True, exist_ok=True)
     if a.keyframes:
         render_keyframes(seg_nums(a.only) if a.only else None, covers=not a.only)
+    elif a.preview:
+        render_preview(seg_nums(a.only) if a.only else None, max(0.1, a.step))
     elif a.cover_only:
         render_keyframes(frames=False)
     elif a.video:

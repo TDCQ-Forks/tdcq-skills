@@ -19,6 +19,16 @@
     return { x, y };
   }
 
+  // 镜头：推近、平移、震屏都用它。把 (cx, cy) 放到画面中间，并自动限位、微放大，
+  // 保证 content 里铺满 1920×1080 的背景始终盖住整个画面，不露边。
+  function camera(content, opts = {}) {
+    const { zoom = 1, cx = 960, cy = 540, sh = { x: 0, y: 0 } } = opts;
+    const k = Math.max(1, zoom) * (1 + Math.max(Math.abs(sh.x) / 960, Math.abs(sh.y) / 540));
+    const tx = clamp(960 - cx * k + sh.x, 1920 - 1920 * k, 0);
+    const ty = clamp(540 - cy * k + sh.y, 1080 - 1080 * k, 0);
+    return `<g transform="translate(${tx.toFixed(2)},${ty.toFixed(2)}) scale(${k.toFixed(5)})">${content}</g>`;
+  }
+
   function svgDefs() {
     return `
       <defs>
@@ -287,6 +297,20 @@
         <line x1="-46" y1="-44" x2="-46" y2="-16"/><line x1="-38" y1="-48" x2="-38" y2="-18"/>
         <line x1="38" y1="-48" x2="38" y2="-18"/><line x1="46" y1="-44" x2="46" y2="-16"/>
       </g>`;
+    } else if (expr === 'angry') {
+      brows = `
+        <path d="M -38 -26 L -10 -14" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>
+        <path d="M 38 -26 L 10 -14" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>
+      `;
+      eyes = `
+        <ellipse cx="-22" cy="-2" rx="9" ry="7" fill="#FFFFFF" stroke="${INK}" stroke-width="4"/>
+        <ellipse cx="22" cy="-2" rx="9" ry="7" fill="#FFFFFF" stroke="${INK}" stroke-width="4"/>
+        <circle cx="-22" cy="-2" r="3.4" fill="${INK}"/>
+        <circle cx="22" cy="-2" r="3.4" fill="${INK}"/>
+      `;
+      const my = (40 + mouthOpen * 8).toFixed(1);
+      mouth = `<path d="M -24 ${my} Q -22 14 0 14 Q 22 14 24 ${my} Q 0 46 -24 ${my} Z" fill="#991B1B" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>
+        <rect x="-14" y="16" width="28" height="7" rx="3" fill="#FFFFFF"/>`;
     } else if (expr === 'cry' || expr === 'panic') {
       brows = `
         <path d="M -38 -16 L -10 -26" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>
@@ -542,26 +566,71 @@
   }
 
   // Roommate character (3 variants: 'orange', 'curly', 'navy')
+  // 室友 / 同事 / 路人。pose：stand clap cheer point hold_laugh hold_phone；half: true 只画上半身（特写、躲在东西后面）
   function drawRoommate(variant, opts = {}) {
-    const { x = 500, y = 760, scale = 0.85, expr = 'jaw_drop', t = 0 } = opts;
+    const { x = 500, y = 760, scale = 0.85, expr = 'jaw_drop', t = 0, pose = 'stand', flip = false, half = false,
+      talking = false, shoeColor = '#F8FAFC' } = opts;
     const cfg = {
       orange: { coat: '#F97316', hair: '#1E1B4B', wide: 78, glasses: false, curly: false },
       curly: { coat: '#334155', hair: '#27272A', wide: 62, glasses: true, curly: true },
       navy: { coat: '#1D4ED8', hair: '#18181B', wide: 64, glasses: false, curly: false },
     }[variant];
+    const w = cfg.wide;
+    const skin = '#FDE0C6';
     const bounce = Math.sin(t * 7 + x) * 3;
     const hairSVG = cfg.curly
       ? `<circle cx="-40" cy="-48" r="24" fill="${cfg.hair}" stroke="${INK}" stroke-width="5"/>
          <circle cx="0" cy="-58" r="26" fill="${cfg.hair}" stroke="${INK}" stroke-width="5"/>
          <circle cx="40" cy="-48" r="24" fill="${cfg.hair}" stroke="${INK}" stroke-width="5"/>`
       : `<path d="M -58 -16 C -60 -66 60 -66 58 -16 Q 0 -38 -58 -16 Z" fill="${cfg.hair}" stroke="${INK}" stroke-width="6"/>`;
+
+    const arm = (d) => `
+      <path d="${d}" fill="none" stroke="${INK}" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="${d}" fill="none" stroke="${cfg.coat}" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const hand = (hx, hy) => `<circle cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" r="13" fill="${skin}" stroke="${INK}" stroke-width="5"/>`;
+    const phone = (px, py, rot) => `
+      <g transform="translate(${px.toFixed(1)}, ${py.toFixed(1)}) rotate(${rot})">
+        <rect x="-15" y="-24" width="30" height="48" rx="6" fill="#0F172A" stroke="${INK}" stroke-width="4"/>
+        <rect x="-10" y="-18" width="20" height="34" rx="3" fill="#38BDF8"/>
+      </g>`;
+    const downL = `${arm(`M ${-w + 4} -2 Q ${-w - 24} 38 ${-w - 10} 78`)}${hand(-w - 10, 80)}`;
+    const downR = `${arm(`M ${w - 4} -2 Q ${w + 24} 38 ${w + 10} 78`)}${hand(w + 10, 80)}`;
+
+    let arms = downL + downR;
+    if (pose === 'clap') {
+      const gap = 4 + 16 * Math.abs(Math.sin(t * 16 + x));
+      arms = `${arm(`M ${-w + 4} 2 Q ${-w - 24} 28 ${(-gap - 10).toFixed(1)} 8`)}${arm(`M ${w - 4} 2 Q ${w + 24} 28 ${(gap + 10).toFixed(1)} 8`)}
+        ${hand(-gap - 8, 6)}${hand(gap + 8, 6)}`;
+    } else if (pose === 'cheer') {
+      const wv = Math.sin(t * 14 + x) * 6;
+      arms = `${arm(`M ${-w + 4} -2 Q ${-w - 40} -30 ${(-w - 26 - wv).toFixed(1)} -100`)}${hand(-w - 26 - wv, -104)}
+        ${arm(`M ${w - 4} -2 Q ${w + 40} -30 ${(w + 26 + wv).toFixed(1)} -100`)}${hand(w + 26 + wv, -104)}`;
+    } else if (pose === 'point') {
+      arms = `${downL}${arm(`M ${w - 4} -4 Q ${w + 36} -12 ${w + 72} -24`)}
+        <rect x="${w + 78}" y="-30" width="28" height="12" rx="6" fill="${skin}" stroke="${INK}" stroke-width="4.5"/>${hand(w + 76, -24)}`;
+    } else if (pose === 'hold_laugh') {
+      arms = `${arm(`M ${-w + 6} 6 Q ${-w - 38} -34 -18 -76`)}${arm(`M ${w - 6} 6 Q ${w + 38} -34 18 -76`)}${hand(-16, -76)}${hand(16, -76)}`;
+    } else if (pose === 'hold_phone') {
+      arms = `${downL}${arm(`M ${w - 4} -2 Q ${w + 30} 30 42 26`)}${phone(34, 6, -6)}${hand(44, 28)}`;
+    }
+
+    const legs = half ? '' : `
+      <ellipse cx="0" cy="192" rx="64" ry="12" fill="#000" opacity="0.22"/>
+      <rect x="-38" y="96" width="30" height="84" rx="13" fill="#1E293B" stroke="${INK}" stroke-width="6"/>
+      <rect x="8" y="96" width="30" height="84" rx="13" fill="#1E293B" stroke="${INK}" stroke-width="6"/>
+      <ellipse cx="-24" cy="182" rx="24" ry="11" fill="${shoeColor}" stroke="${INK}" stroke-width="6"/>
+      <ellipse cx="24" cy="182" rx="24" ry="11" fill="${shoeColor}" stroke="${INK}" stroke-width="6"/>`;
     return `
-      <g transform="translate(${x.toFixed(1)}, ${(y + bounce).toFixed(1)}) scale(${scale})" filter="url(#dropShadow)">
-        <rect x="-${cfg.wide}" y="-34" width="${cfg.wide * 2}" height="145" rx="34" fill="${cfg.coat}" stroke="${INK}" stroke-width="7"/>
-        <g transform="translate(0, -104)">
-          <rect x="-56" y="-56" width="112" height="114" rx="48" fill="#FDE0C6" stroke="${INK}" stroke-width="7"/>
-          ${hairSVG}
-          ${drawFace(expr, t, false, cfg.glasses, 0)}
+      <g transform="translate(${x.toFixed(1)}, ${y.toFixed(1)}) scale(${flip ? -scale : scale}, ${scale})" filter="url(#dropShadow)">
+        ${legs}
+        <g transform="translate(0, ${bounce.toFixed(1)})">
+          <rect x="-${w}" y="-34" width="${w * 2}" height="145" rx="34" fill="${cfg.coat}" stroke="${INK}" stroke-width="7"/>
+          <g transform="translate(0, -104)">
+            <rect x="-56" y="-56" width="112" height="114" rx="48" fill="${skin}" stroke="${INK}" stroke-width="7"/>
+            ${hairSVG}
+            ${drawFace(expr, t, talking, cfg.glasses, 0)}
+          </g>
+          ${arms}
         </g>
       </g>
     `;
@@ -685,7 +754,7 @@
 
   window.StoryArt = {
     when, coverTitles, drawWatermark,
-    INK, clamp, lerp, easeOut, easeInOut, prog, lin, shake,
+    INK, clamp, lerp, easeOut, easeInOut, prog, lin, shake, camera,
     svgDefs, drawNightPlazaBG, drawFirework, drawSpeedlines,
     drawSparkle, drawAngerVein, drawSweatDrop,
     drawJiahao, drawUncle, drawAuntie, drawRoommate, drawQRPhone,

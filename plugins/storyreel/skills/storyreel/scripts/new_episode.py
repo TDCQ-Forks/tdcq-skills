@@ -16,7 +16,7 @@ ENGINE = SKILL / "assets" / "engine" / "src"
 CONFIG = {
     "fps": 24, "width": 1920, "height": 1080,
     "tts_voice": "zh-CN-YunxiNeural", "tts_rate": "+16%", "tts_pitch": "+2Hz",
-    "tts_subs": [], "num_replacements": [], "num_protect": ["一个", "两个"],
+    "tts_subs": [], "num_replacements": [], "num_protect": ["一个", "两个"], "subtitle_merge_short": False,
     "bgm": {"enabled": True, "bpm": 116, "gain": 0.095, "file": None},
     "watermark": {"text": "", "position": "top-left", "opacity": 0.6, "size": 30, "on_cover": True},
 }

@@ -24,6 +24,7 @@ YYYYMMDD-主题名/
 | `tts_voice` `tts_rate` `tts_pitch` | 配音角色、语速、音调 |
 | `tts_subs` | 读音替换，`[["重来", "虫来"]]`，只影响配音 |
 | `num_replacements` `num_protect` | 字幕数字替换；保护词里的字不替换、也不从中间断行 |
+| `subtitle_merge_short` | 默认 `false`，字幕一句一条；`true` 时 2–3 个字的短句并到前一条（后一句的笑点可能提前露出来） |
 | `bgm` | `enabled`、`bpm`、`gain`；`file` 填本地音乐路径则改用它（循环播放，末尾淡出） |
 | `cover` | 两版封面的胶囊、主标题、副标题 |
 | `watermark` | 作者水印，默认不加。`text` 留空不显示，填了就出现在全片和封面；`position`（`top-left` `top-right` `bottom-left` `bottom-right`）、`opacity`、`size`；`on_cover: false` 时封面不带 |
@@ -71,13 +72,14 @@ YYYYMMDD-主题名/
 ## 角色库 `window.StoryArt`
 
 - 时间：`when(seg, 短语, 兜底)`、`prog(t, t0, t1)`（缓动 0→1）、`lin(t, t0, t1)`（匀速 0→1）、`shake(t, t0, dur, amp)`（返回 `{x, y}`）、`clamp`、`lerp(a, b, p)`、`easeOut`、`easeInOut`
+- 镜头：`camera(content, {zoom, cx, cy, sh})`。推近、平移、震屏都用它，把 `(cx, cy)` 放到画面中间，自动限位、不露边；`content` 里的背景铺满 1920×1080 就行。`sh` 传 `A.shake()` 的返回值，例：`A.camera(bg + people, { zoom: 1.2, cx: 700, cy: 560, sh: A.shake(t, tHit, 0.4, 18) })`
 - 背景和特效：`drawNightPlazaBG(t, {cold, clockText, hideClock})`、`drawFirework(cx, cy, t, t0, color, maxR)`、`drawSpeedlines(cx, cy, t, color, opacity)`
 - 角色：
   - `drawJiahao({x, y, scale, flip, expr, pose, t, talking, horns, glintP})`，`pose`：`stand` `push_glasses` `kneel_slide` `hold_phone`；`horns: false` 去掉恶魔角
   - `drawUncle({x, y, scale, flip, expr, pose, t, talking})`，`pose`：`stand` `offer_redpack`
   - `drawAuntie({x, y, scale, expr, t})`
-  - `drawRoommate('orange' | 'curly' | 'navy', {x, y, scale, expr, t})`
-- 表情 `expr`：`neutral` `happy` `smug` `shock` `jaw_drop` `white_eyes` `cry` `panic`
+  - `drawRoommate('orange' | 'curly' | 'navy', {x, y, scale, flip, expr, pose, half, t, talking, shoeColor})`，室友、同事、路人都能用，脚底在 `y + 192 × scale`；`pose`：`stand` `clap` `cheer` `point` `hold_laugh` `hold_phone`；`half: true` 只画上半身
+- 表情 `expr`：`neutral` `happy` `smug` `shock` `jaw_drop` `white_eyes` `angry` `cry` `panic`
 - 道具和符号：`drawQRPhone(x, y, scale, rot, 底部文字)`（二维码是假图案，扫不出来）、`drawSparkle(x, y, s, color, t)`、`drawAngerVein(x, y, s, t)`、`drawSweatDrop(x, y, t, s)`
 - 文字：`drawHookTitle(行数组, color, scale, yBase)`、`coverTitles(ratio, cov)`；底部字幕由引擎自动加
 
@@ -88,6 +90,7 @@ python src/tts_mix.py                       配音 + 混音（只重配改过的
 python src/tts_mix.py --only 3              强制重配第 3 段（--force 全部）
 python src/tts_mix.py --mix-only            只重混音效和 BGM，不联网
 python src/render.py --keyframes            关键帧 + 封面（--only seg01,seg03 只出几段）
+python src/render.py --preview              每 0.75 秒一帧拼图 + 查露边（--only、--step 可选）
 python src/render.py --cover-only           只出封面
 python src/render.py --video                全片
 python src/render.py --patch-segments 3,5   只重渲几段拼回成片

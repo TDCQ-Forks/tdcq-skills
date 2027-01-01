@@ -80,17 +80,18 @@ python src/tts_mix.py
 
 **3. 画动画**：在 `src/scenes.js` 里每段写一个 `segNN(t, dur, talking, seg)`，再写 `renderCover`。关键动作挂在口播短语上：`A.when(seg, '红包', 兜底秒数)`，别手填秒数。角色先用库里现成的，新角色写进 `src/episode_chars.js`。
 
-**4. 关键帧和自检**
+**4. 预览、关键帧和自检**
 
 ```text
+python src/render.py --preview
 python src/render.py --keyframes
 python <skill>/scripts/make_overview.py
 python <skill>/scripts/check_episode.py
 ```
 
-「必须改」要清零，「请确认」逐条看。
+`--preview` 不渲视频，每 0.75 秒拼一帧到 `.tmp/preview/`，用来查关键帧照不到的地方：笑点有没有提前露出来、切镜头对不对、震屏时背景露不露边（会自动列出「露边」的秒数）。「必须改」和「露边」要清零，「请确认」逐条看。
 
-**5. 审图**：按 `references/review.md` 逐张看，改完只重出那几段（`--keyframes --only seg01,seg04`），直到没有问题。
+**5. 审图**：按 `references/review.md` 看完预览图和每张关键帧，改完只重出那几段（`--preview --only seg01,seg04`，`--keyframes` 同理），直到没有问题。
 
 **6. 给用户看** `output/keyframes_overview.jpg` 和两版封面，说明段数、总时长、审图时改了什么。停下等「直接出渲染」。
 
@@ -101,7 +102,7 @@ python src/render.py --video
 python <skill>/scripts/qc_video.py
 ```
 
-全片渲染放后台跑。质检全部通过后，打开 `.tmp/qc/sheet.jpg` 看一遍。
+全片渲染放后台跑。质检全部通过后，打开 `.tmp/qc/sheet_1.jpg`、`sheet_2.jpg`……（每秒一帧）看一遍。
 
 **8. 发布简介**：按 `references/publish.md` 写 `output/发布简介.md`，再跑 `check_episode.py --stage final`。回复里也按同样的代码块贴出来。
 

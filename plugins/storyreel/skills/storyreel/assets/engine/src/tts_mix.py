@@ -182,10 +182,11 @@ def make_subtitles(text, times, word_starts, audio_dur, cfg) -> list:
         elif start is None:
             start = i
 
-    # 2-3 个字的短句并到前一条；单个字（如「爸」）留着当爆点
+    # 默认一句一条：并句会让后一句的笑点提前露出来。subtitle_merge_short 为 true 时，2-3 个字的短句并到前一条
+    merge = cfg.get("subtitle_merge_short", False)
     merged = []
     for a, b in spans:
-        if merged and 2 <= b - a <= 3 and (merged[-1][1] - merged[-1][0]) + (b - a) <= 13:
+        if merge and merged and 2 <= b - a <= 3 and (merged[-1][1] - merged[-1][0]) + (b - a) <= 13:
             merged[-1] = (merged[-1][0], b)
         else:
             merged.append((a, b))

@@ -39,14 +39,14 @@
       const z = 1.04 + 0.08 * (lt / 2.0);
       const pop = 0.72 + 0.28 * A.prog(lt, 0, 0.22);
       return `
-        <g transform="translate(${(960 + sh.x).toFixed(1)},${(540 + sh.y).toFixed(1)}) scale(${z.toFixed(4)}) translate(-960,-540)">
+        ${A.camera(`
           ${A.drawNightPlazaBG(t, { clockText: '00:00' })}
           ${A.drawSpeedlines(960, 560, t, '#FFE066', 0.22)}
           <ellipse cx="960" cy="640" rx="560" ry="380" fill="url(#spotWarm)"/>
           ${A.drawJiahao({ x: 820, y: 745, scale: 1.55, expr: 'cry', pose: 'kneel_slide', t, talking: true })}
           ${A.drawUncle({ x: 1380, y: 720, scale: 1.32, expr: 'shock', t })}
           ${A.drawSweatDrop(1265, 525, t, 1.4)}
-        </g>
+        `, { zoom: z, sh: { x: sh.x, y: sh.y } })}
         ${A.drawHookTitle(['你在广场认爹'], '#FFE066', pop, 270)}
       `;
     } else {
@@ -223,7 +223,7 @@
     ` : '';
 
     return `
-      <g transform="translate(${(960 + sx).toFixed(1)},${(540 + sy).toFixed(1)}) scale(${zoom.toFixed(4)}) translate(-960,-540)">
+      ${A.camera(`
         ${A.drawNightPlazaBG(t, { clockText: clock })}
         ${A.drawFirework(320, 210, t, 0.35, '#FFE066', 180)}
         ${A.drawFirework(960, 170, t, 0.55, '#FF4D8D', 200)}
@@ -253,7 +253,7 @@
           t, talking
         })}
         ${shoutBubble}
-      </g>
+      `, { zoom: zoom, sh: { x: sx, y: sy } })}
     `;
   }
 
@@ -279,8 +279,8 @@
         ${['orange', 'curly', 'navy'].map((v, i) => {
           const rx = 460 + i * 500;
           return `
-            ${A.drawRoommate(v, { x: rx, y: 745, scale: 1.34, expr: 'white_eyes', t })}
-            <g transform="translate(${rx}, ${(480 + soulY).toFixed(1)})" opacity="${soulOp.toFixed(2)}">
+            ${A.drawRoommate(v, { x: rx, y: 655, scale: 1.34, expr: 'white_eyes', t })}
+            <g transform="translate(${rx}, ${(395 + soulY).toFixed(1)})" opacity="${soulOp.toFixed(2)}">
               <path d="M -38 10 C -42 -42 42 -42 38 10 C 32 34 18 22 0 42 C -18 22 -32 34 -38 10 Z" fill="#E0F2FE" stroke="#7DD3FC" stroke-width="4"/>
               <circle cx="-12" cy="-8" r="5" fill="#0F172A"/>
               <circle cx="12" cy="-8" r="5" fill="#0F172A"/>
@@ -341,7 +341,7 @@
     const shEnd = A.shake(t, tE + 0.05, 0.45, 18);
 
     return `
-      <g transform="translate(${(960 + sh.x + shEnd.x).toFixed(1)},${(540 + sh.y + shEnd.y).toFixed(1)}) scale(${zoom.toFixed(4)}) translate(-960,-540)">
+      ${A.camera(`
         ${A.drawNightPlazaBG(t, { clockText: '00:01' })}
         ${A.drawFirework(340, 190, t, 0.2, '#4CC9F0', 150)}
         ${A.drawFirework(1620, 180, t, 3.0, '#FFE066', 170)}
@@ -377,7 +377,7 @@
             ${A.drawSparkle(800, 740, 30, '#9BF6FF', t + 1.0)}
           </g>
         ` : ''}
-      </g>
+      `, { zoom: zoom, sh: { x: sh.x + shEnd.x, y: sh.y + shEnd.y } })}
     `;
   }
 

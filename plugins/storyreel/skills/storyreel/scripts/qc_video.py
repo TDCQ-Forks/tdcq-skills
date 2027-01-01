@@ -1,7 +1,7 @@
 """成片质检：格式、时长、帧数、完整解码、有没有声音，再从成片抽帧拼图供肉眼复核。
 
   python qc_video.py [本期文件夹]
-任何一项不合格退出码为 1。抽帧图在 .tmp/qc/sheet.jpg。
+任何一项不合格退出码为 1。抽帧图每秒一帧，在 .tmp/qc/sheet_1.jpg、sheet_2.jpg……
 """
 import json
 import re
@@ -61,17 +61,26 @@ def main():
 
     qc = root / ".tmp" / "qc"
     qc.mkdir(parents=True, exist_ok=True)
+    for old in qc.glob("*.jpg"):
+        old.unlink()
+    fps = round(tl["fps"])
+    code, _, e = run(ff_cmd("ffmpeg") + ["-v", "error", "-y", "-i", ff_path(mp4), "-vf", f"framestep={fps},scale=640:-2",
+                                         "-q:v", "3", ff_path(qc / "f_%04d.jpg")])
+    if code != 0:
+        raise SystemExit("抽帧失败：" + e)
     thumbs = []
-    for s in tl["segments"]:
-        for tag, k in (("中", 0.45), ("后", 0.85)):
-            t = s["start"] + s["dur"] * k
-            p = qc / f"{s['id']}_{int(k * 100)}.png"
-            code, _, e = run(ff_cmd("ffmpeg") + ["-v", "error", "-y", "-ss", f"{t:.3f}", "-i", ff_path(mp4), "-frames:v", "1", ff_path(p)])
-            if code != 0:
-                raise SystemExit("抽帧失败：" + e)
-            thumbs.append((f"{s['id']} {tag}（{t:.1f}s）", p))
-    contact_sheet(thumbs, qc / "sheet.jpg", find_font)
-    print(f"抽帧图：{qc / 'sheet.jpg'}（还要打开看一遍）")
+    for i, p in enumerate(sorted(qc.glob("f_*.jpg"))):
+        s = next((s for s in tl["segments"] if i * fps < s["end_frame"]), tl["segments"][-1])
+        thumbs.append((f"{s['id']}  {i}s", p))
+    sheets = []
+    for n in range(0, len(thumbs), 30):
+        sheets.append(qc / f"sheet_{n // 30 + 1}.jpg")
+        contact_sheet(thumbs[n:n + 30], sheets[-1], find_font, cols=5, tw=480, th=270, pad=8, hdr=34)
+    for _, p in thumbs:
+        p.unlink()
+    print(f"抽帧图（每秒一帧，共 {len(thumbs)} 帧，都要打开看）：")
+    for p in sheets:
+        print(f"  {p}")
     print(f"质检不合格 {len(bad)} 项" if bad else "质检全部通过")
     sys.exit(1 if bad else 0)
 
