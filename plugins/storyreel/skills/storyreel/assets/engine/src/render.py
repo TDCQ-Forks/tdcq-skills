@@ -2,7 +2,7 @@
 
   python src/render.py --keyframes                  全部关键帧 + 两版封面
   python src/render.py --keyframes --only seg01,3   只出这几段
-  python src/render.py --preview                    每 0.75 秒一帧拼图，查提前露底和背景露边（不渲视频）
+  python src/render.py --preview                    每 0.75 秒一帧拼图，查提前露底、背景露边和透底（不渲视频）
   python src/render.py --cover-only                 只出封面
   python src/render.py --video                      1080p 全片
   python src/render.py --patch-segments 3,5         只重渲这几段，拼回已有成片
@@ -62,9 +62,9 @@ class Stage:
         if errors:
             raise SystemExit("画面脚本报错，先改好再渲染：\n  " + "\n  ".join(errors))
 
-    def shot(self, t, path=None):
+    def shot(self, t, path=None, alpha=False):
         self.page.evaluate(f"window.renderAt({t:.6f})")
-        return self.page.screenshot(type="png", **({"path": str(path)} if path else {}))
+        return self.page.screenshot(type="png", omit_background=alpha, **({"path": str(path)} if path else {}))
 
 
 def load_timeline():
@@ -114,16 +114,18 @@ def render_keyframes(only=None, frames=True, covers=True):
         st.browser.close()
 
 
-def magenta(rgb):
-    return sum(r > 150 and b > 150 and g < 60 and abs(r - b) < 40 for r, g, b in zip(rgb[::3], rgb[1::3], rgb[2::3]))
-
-
-def exposed_edges(im):
-    """预览时把网页底色换成品红；画面四边出现品红，说明背景没盖满。"""
+def find_leaks(im):
+    """预览截图的网页底色是透明的：哪里没画满，哪里就透。返回（露边的方向，画面中间透底的范围或 None）。"""
+    from PIL import ImageFilter
     w, h = im.size
+    hole = im.getchannel("A").point(lambda a: 255 if a < 243 else 0)  # 透 5% 以上才算
+    if not hole.getbbox():
+        return [], None
     sides = {"上": (0, 0, w, 2), "下": (0, h - 2, w, h), "左": (0, 0, 2, h), "右": (w - 2, 0, w, h)}
-    return [k for k, box in sides.items()
-            if magenta(im.crop(box).tobytes()) > 20]
+    edges = [k for k, box in sides.items() if hole.crop(box).histogram()[255] > 20]
+    # 先缩一圈：两个图形拼接处 1–2 像素的抗锯齿细线不算
+    box = hole.crop((4, 4, w - 4, h - 4)).filter(ImageFilter.MinFilter(3)).getbbox()
+    return edges, box and (box[0] + 3, box[1] + 3, box[2] + 5, box[3] + 5)
 
 
 def render_preview(only=None, step=0.75, per_sheet=30):
@@ -139,22 +141,25 @@ def render_preview(only=None, step=0.75, per_sheet=30):
     thumbs, bad = [], []
     with sync_playwright() as pw:
         st = Stage(pw, tl)
-        st.page.evaluate("document.documentElement.style.background = document.body.style.background = '#FF00FF'")
+        st.page.evaluate("document.documentElement.style.background = document.body.style.background = 'transparent'")
         for s in tl["segments"]:
             if only and s["num"] not in only:
                 continue
-            last, sub = s["dur"] - 0.05, max(1, round(step / 0.25))  # 露边每 0.25 秒查一次，震屏很短
+            last, sub = s["dur"] - 0.05, max(1, round(step / 0.25))  # 露边和透底每 0.25 秒查一次，震屏很短
             ts, k = [], 0
             while 0.05 + k * step / sub < last:
                 ts.append((0.05 + k * step / sub, k % sub == 0))
                 k += 1
             for t, keep in ts + [(last, True)]:
-                im = Image.open(io.BytesIO(st.shot(s["start"] + t))).convert("RGB")
-                edges = exposed_edges(im)
-                if edges:
-                    bad.append(f"{s['id']} {t:.2f}s（{''.join(edges)}）")
+                raw = Image.open(io.BytesIO(st.shot(s["start"] + t, alpha=True))).convert("RGBA")
+                edges, gap = find_leaks(raw)
+                if edges or gap:
+                    at = "".join(edges), gap and f"x {gap[0]}–{gap[2]}，y {gap[1]}–{gap[3]}"
+                    bad.append(f"[{'露边' if edges else '透底'}] {s['id']} {t:.2f}s（{'；'.join(filter(None, at))}）")
+                im = Image.new("RGB", raw.size, (255, 0, 255))  # 没盖住的地方在拼图里显示成品红
+                im.paste(raw, mask=raw.getchannel("A"))
                 if keep:
-                    thumbs.append((f"{s['id']}  {t:.2f}s" + ("  露边" if edges else ""), im.resize((tw, th), Image.Resampling.LANCZOS)))
+                    thumbs.append((f"{s['id']}  {t:.2f}s" + ("  露边" if edges else "  透底" if gap else ""), im.resize((tw, th), Image.Resampling.LANCZOS)))
         warns = st.page.evaluate("Object.keys(window.__storyWarnings || {})")
         st.browser.close()
     for n in range(0, len(thumbs), per_sheet):
@@ -171,8 +176,8 @@ def render_preview(only=None, step=0.75, per_sheet=30):
     for w in warns:
         print(f"  [注意] {w}")
     for b in bad:
-        print(f"  [露边] {b}")
-    print(f"预览 {len(thumbs)} 帧，" + (f"背景露边 {len(bad)} 处，用 A.camera() 改" if bad else "没有背景露边"))
+        print(f"  {b}")
+    print(f"预览 {len(thumbs)} 帧，" + (f"背景没盖满 {len(bad)} 处：只在画面边上的用 A.camera() 改；范围在画面中间的是背景有缝，把色块接上或垫一层底色" if bad else "没有露边和透底"))
 
 
 def run_ff(args, what):

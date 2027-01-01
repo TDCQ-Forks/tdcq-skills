@@ -90,7 +90,7 @@ python src/tts_mix.py                       配音 + 混音（只重配改过的
 python src/tts_mix.py --only 3              强制重配第 3 段（--force 全部）
 python src/tts_mix.py --mix-only            只重混音效和 BGM，不联网
 python src/render.py --keyframes            关键帧 + 封面（--only seg01,seg03 只出几段）
-python src/render.py --preview              每 0.75 秒一帧拼图 + 查露边（--only、--step 可选）
+python src/render.py --preview              每 0.75 秒一帧拼图 + 查露边和透底（--only、--step 可选）
 python src/render.py --cover-only           只出封面
 python src/render.py --video                全片
 python src/render.py --patch-segments 3,5   只重渲几段拼回成片

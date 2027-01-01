@@ -89,7 +89,7 @@ python <skill>/scripts/make_overview.py
 python <skill>/scripts/check_episode.py
 ```
 
-`--preview` 不渲视频，每 0.75 秒拼一帧到 `.tmp/preview/`，用来查关键帧照不到的地方：笑点有没有提前露出来、切镜头对不对、震屏时背景露不露边（会自动列出「露边」的秒数）。「必须改」和「露边」要清零，「请确认」逐条看。
+`--preview` 不渲视频，每 0.75 秒拼一帧到 `.tmp/preview/`，用来查关键帧照不到的地方：笑点有没有提前露出来、切镜头对不对、背景有没有盖满（自动列出「露边」「透底」的秒数和位置，拼图里没盖住的地方显示成品红）。「必须改」「露边」「透底」要清零，「请确认」逐条看。
 
 **5. 审图**：按 `references/review.md` 看完预览图和每张关键帧，改完只重出那几段（`--preview --only seg01,seg04`，`--keyframes` 同理），直到没有问题。
 
